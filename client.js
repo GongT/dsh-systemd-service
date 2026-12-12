@@ -421,13 +421,13 @@ window.__ModuleLoader__.load({
           ' ',
           h('span', { className: 'dsd-mono' }, format(install.dir)))),
         Row(t('relayLabel'), process.relay
-          ? t('relayActive').replace('{public}', String(process.relay.publicPort)).replace('{target}', String(process.relay.targetPort))
+          ? t('relayActive', { public: process.relay.publicPort, target: process.relay.targetPort })
           : t('relayDirect')),
         Row(t('idleLabel'), isService
           ? h('span', null,
               Chip(idle.autoExit ? t('idleEnabled') : t('idleDisabled'), idle.autoExit ? 'ok' : 'idle'),
               ' ',
-              h('span', { className: 'dsd-hint' }, t('idleSummary').replace('{idle}', String(idle.idleSeconds)).replace('{timeout}', String(idle.timeoutSeconds))))
+              h('span', { className: 'dsd-hint' }, t('idleSummary', { idle: idle.idleSeconds, timeout: idle.timeoutSeconds })))
           : h('span', { className: 'dsd-hint' }, t('idleNotService'))),
         Row(t('clientsLabel'), Chip(idle.hasClient ? t('clientsYes') : t('clientsNo'), idle.hasClient ? 'ok' : 'idle')),
         Row(t('workLabel'), Chip(idle.busy ? t('workBusy') : t('workIdle'), idle.busy ? 'warn' : 'idle')),
