@@ -83,7 +83,7 @@ window.__ModuleLoader__.load({
       selfWarning: 'This dsh is the running service: stopping, restarting or removing it ends this connection.',
       armSelf: 'Click again to continue',
       logTitle: 'Last actions',
-      saved: 'Settings saved. Reinstall to apply them to the units.',
+      saved: 'Saved.',
       installed: 'Service installed.',
       uninstalled: 'Service removed.',
       loadFailed: 'Could not read the service state.',
@@ -96,7 +96,7 @@ window.__ModuleLoader__.load({
       roleSocket: 'socket',
       roleEnvironment: 'environment',
       roleLauncher: 'launcher',
-      pendingHint: 'Saved settings differ from the installed units. Reinstall to apply them.',
+      pendingHint: 'Changed settings are not in the units yet.',
       idleError: 'Enter at least 30 seconds.',
       workdirError: 'Enter an absolute path.',
       reloadHint: 'Reinstall to apply changed values.',
@@ -185,7 +185,7 @@ window.__ModuleLoader__.load({
       selfWarning: '当前 dsh 正是运行中的服务：停止、重启或卸载会中断本连接。',
       armSelf: '再次点击以继续',
       logTitle: '最近操作',
-      saved: '设置已保存。重新安装后才会写入 unit。',
+      saved: '已保存。',
       installed: '服务已安装。',
       uninstalled: '服务已移除。',
       loadFailed: '无法读取服务状态。',
@@ -198,7 +198,7 @@ window.__ModuleLoader__.load({
       roleSocket: '套接字单元',
       roleEnvironment: '环境文件',
       roleLauncher: '启动脚本',
-      pendingHint: '已保存的设置与已安装的 unit 不一致，重新安装后才会生效。',
+      pendingHint: '有改动尚未写入 unit。',
       idleError: '至少 30 秒。',
       workdirError: '请输入绝对路径。',
       reloadHint: '修改后需重新安装才会生效。',
@@ -261,7 +261,9 @@ window.__ModuleLoader__.load({
 .dsd-listen-row .dsd-input { flex: 1; min-width: 0; }
 .dsd-listen-row .dsd-btn { flex: none; padding: 3px 9px; }
 .dsd-listen-add { align-self: flex-start; margin-top: 2px; }
-.dsd-switchRow { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 10px 0 2px; }
+.dsd-switchRow { display: flex; flex-direction: column; gap: 3px; padding: 12px 0 2px; }
+.dsd-switchLine { display: flex; align-items: center; gap: 10px; }
+.dsd-switchHint { padding-left: 46px; }
 .dsd-switch { flex: none; position: relative; width: 36px; height: 20px; padding: 0; border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 999px; background: var(--dsw-alias-border-l2); cursor: pointer; }
 .dsd-switch[data-on="true"] { background: var(--dsw-alias-brand-primary); border-color: var(--dsw-alias-brand-primary); }
 .dsd-switch:disabled { opacity: 0.55; cursor: default; }
@@ -677,20 +679,18 @@ window.__ModuleLoader__.load({
             onChange: event => edit({ trustedHosts: event.target.value }),
           }), t('trustedHint'), { full: true })),
         h('div', { className: 'dsd-switchRow' },
-          h('span', { className: 'dsd-field' },
-            h('span', { className: 'dsd-fieldLabel' }, t('autoExitLabel')),
-            h('span', { className: 'dsd-hint' }, t('autoExitHint'))),
-          h('button', {
-            type: 'button', role: 'switch', className: 'dsd-switch',
-            'aria-checked': draft.autoExit ? 'true' : 'false',
-            'aria-label': t('autoExitLabel'),
-            'data-on': draft.autoExit ? 'true' : 'false',
-            disabled: running,
-            onClick: () => edit({ autoExit: !draft.autoExit }),
-          }, h('span', { className: 'dsd-knob' }))),
-        status.pending
-          ? h('p', { className: 'dsd-hint', role: 'status' }, t('pendingHint'))
-          : null,
+          h('div', { className: 'dsd-switchLine' },
+            h('button', {
+              type: 'button', role: 'switch', className: 'dsd-switch',
+              'aria-checked': draft.autoExit ? 'true' : 'false',
+              'aria-label': t('autoExitLabel'),
+              'aria-describedby': 'dsd-autoexit-hint',
+              'data-on': draft.autoExit ? 'true' : 'false',
+              disabled: running,
+              onClick: () => edit({ autoExit: !draft.autoExit }),
+            }, h('span', { className: 'dsd-knob' })),
+            h('span', { className: 'dsd-fieldLabel' }, t('autoExitLabel'))),
+          h('span', { className: 'dsd-hint dsd-switchHint', id: 'dsd-autoexit-hint' }, t('autoExitHint'))),
         h('div', { className: 'dsd-actions' },
           h('button', {
             className: 'dsd-btn', type: 'button', disabled: running || !dirty || invalid || !supported,
@@ -717,7 +717,9 @@ window.__ModuleLoader__.load({
                 ? t('uninstalling')
                 : armed === 'uninstall' ? t('confirmUninstall') : t('uninstall'))
             : null),
-        h('p', { className: 'dsd-hint' }, t('reloadHint')),
+        installed
+          ? h('p', { className: 'dsd-hint', role: 'status' }, status.pending ? t('pendingHint') : t('reloadHint'))
+          : null,
       ))
 
       // ---- controls ------------------------------------------------------
