@@ -55,6 +55,10 @@ window.__ModuleLoader__.load({
       internalPortError: 'Enter a port from 1 to 65535.',
       internalPortConflict: 'Must differ from every listen port.',
       proxyLabel: 'Proxy',
+      entryLabel: 'Login link',
+      entryHint: 'Contains this process login token; opening it signs this browser in.',
+      copy: 'Copy',
+      copied: 'Copied',
       appliedListenLabel: 'Listening',
       trustedLabel: 'Trusted hosts',
       trustedHint: 'One authority per line, e.g. app.example:8443.',
@@ -157,6 +161,10 @@ window.__ModuleLoader__.load({
       internalPortError: '请填 1–65535。',
       internalPortConflict: '不能与任何监听端口相同。',
       proxyLabel: '代理',
+      entryLabel: '登录链接',
+      entryHint: '含本次进程的登录令牌，打开即完成本浏览器登录。',
+      copy: '复制',
+      copied: '已复制',
       appliedListenLabel: '监听',
       trustedLabel: '受信任主机',
       trustedHint: '每行一个 authority，例如 app.example:8443。',
@@ -231,6 +239,10 @@ window.__ModuleLoader__.load({
 .dsd-name { color: var(--dsw-alias-label-secondary); flex: none; }
 .dsd-value { min-width: 0; text-align: right; white-space: nowrap; }
 .dsd-clip { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+.dsd-entry { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-width: 0; }
+.dsd-entry .dsd-clip { flex: 0 1 auto; min-width: 0; color: var(--dsw-alias-brand-primary); text-decoration: none; }
+.dsd-entry .dsd-clip:hover { text-decoration: underline; }
+.dsd-entry .dsd-btn { flex: none; }
 .dsd-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
 .dsd-chip { display: inline-flex; align-items: center; padding: 0 8px; border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 999px; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-primary); white-space: nowrap; }
 .dsd-chip[data-tone="ok"] { border-color: var(--dsw-alias-state-success-primary); }
@@ -368,10 +380,15 @@ window.__ModuleLoader__.load({
       const [draftState, setDraft] = React.useState(null)
       const [dirty, setDirty] = React.useState(false)
       const [armed, setArmed] = React.useState('')
+      const [copied, setCopied] = React.useState(false)
+      const copyTimer = React.useRef(null)
       const dirtyRef = React.useRef(false)
       const mountedRef = React.useRef(true)
 
-      React.useEffect(() => () => { mountedRef.current = false }, [])
+      React.useEffect(() => () => {
+        mountedRef.current = false
+        clearTimeout(copyTimer.current)
+      }, [])
 
       // The form edits remembered settings; a refresh never overwrites unsaved edits.
       const applyStatus = React.useCallback((status) => {
@@ -573,6 +590,28 @@ window.__ModuleLoader__.load({
         statusRow(t('appliedListenLabel'), h('span', { className: 'dsd-mono dsd-clip', title: applied.listen.join('\n') },
           applied.listen.join('  ·  '))),
         statusRow(t('urlLabel'), status.publicUrl === '' ? '—' : clipped(status.publicUrl)),
+        statusRow(t('entryLabel'), status.entry?.url
+          ? h('span', { className: 'dsd-entry' },
+              h('a', {
+                className: 'dsd-mono dsd-clip',
+                href: status.entry.url,
+                target: '_blank',
+                rel: 'noreferrer',
+                title: `${t('entryHint')}\n${status.entry.url}`,
+              }, status.entry.url),
+              h('button', {
+                className: 'dsd-btn dsd-btn-sm', type: 'button',
+                onClick: () => {
+                  const write = globalThis.navigator?.clipboard?.writeText
+                  if (typeof write === 'function') {
+                    void write.call(globalThis.navigator.clipboard, status.entry.url).catch(() => {})
+                  }
+                  setCopied(true)
+                  clearTimeout(copyTimer.current)
+                  copyTimer.current = setTimeout(() => setCopied(false), 2000)
+                },
+              }, copied ? t('copied') : t('copy')))
+          : '—'),
         statusRow(t('installedLabel'), installed
           ? clipped(install.dir)
           : Chip(partial ? t('installedPartial') : t('installedNo'), partial ? 'warn' : 'idle')),

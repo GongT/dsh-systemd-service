@@ -25,9 +25,10 @@ export function apply(ctx, config) {
     return () => runtime.dispose()
   }, 'systemd-service: runtime')
 
-  // The channel is a browser transport feature: a headless Host still runs the
-  // service side (readiness, idle stop) without one.
-  ctx.inject(['connection'], (scope) => {
+  // The channel needs both services: Connection owns the registry and WebServer
+  // owns the route it registers. Waiting for the pair keeps a boot-time race
+  // (WebServer not up yet) from leaving the page without a Host half.
+  ctx.inject(['connection', 'webServer'], (scope) => {
     scope.effect(() => {
       const remove = scope.connection.rpc.handle(CHANNEL, (endpoint, payload) => runtime.handle(endpoint, payload))
       return async () => { await remove() }
