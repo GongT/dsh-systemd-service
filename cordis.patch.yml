@@ -10,6 +10,6 @@
         # work remain. Off for a service started without socket activation.
         autoExit: true
         # Quiet period before the idle service stops itself.
-        idleTimeoutSeconds: 600
+        idleTimeoutSeconds: 60
         # Poll interval of the idle watcher.
         idleCheckIntervalSeconds: 15

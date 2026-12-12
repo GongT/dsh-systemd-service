@@ -43,8 +43,8 @@ window.__ModuleLoader__.load({
       scopeLabel: 'Scope',
       scopeSystem: 'System',
       scopeUser: 'User',
-      scopeSystemHint: 'Whole machine, needs root: /usr/local/lib/systemd/system',
-      scopeUserHint: 'This account only: /usr/local/lib/systemd/user',
+      scopeSystemHint: 'System: /usr/local/lib/systemd/system',
+      scopeUserHint: 'Users: /usr/local/lib/systemd/user',
       listenLabel: 'Listen on',
       listenHint: 'host:port, or an absolute path for a unix socket. Several entries are allowed.',
       listenAdd: 'Add address',
@@ -69,7 +69,7 @@ window.__ModuleLoader__.load({
       installing: 'Installing…',
       uninstall: 'Uninstall',
       uninstalling: 'Removing…',
-      confirmUninstall: 'Click again to remove the units',
+      confirmUninstall: 'Click again',
       controlTitle: 'Controls',
       socketGroup: 'Socket',
       serviceGroup: 'Service',
@@ -80,15 +80,12 @@ window.__ModuleLoader__.load({
       disable: 'Disable',
       busy: 'Working…',
       waitingRestart: 'Waiting for the service to come back…',
-      startHint: 'Starting the socket activates the service immediately.',
       selfWarning: 'This dsh is the running service: stopping, restarting or removing it ends this connection.',
       armSelf: 'Click again to continue',
-      noUnits: 'Install the service first. The controls stay disabled until the units exist.',
       logTitle: 'Last actions',
       saved: 'Settings saved. Reinstall to apply them to the units.',
       installed: 'Service installed.',
       uninstalled: 'Service removed.',
-      nextStep: 'Start the socket, then open {url}.',
       loadFailed: 'Could not read the service state.',
       actionFailed: 'The action failed.',
       unsupported: 'systemd is not available on this host.',
@@ -148,8 +145,8 @@ window.__ModuleLoader__.load({
       scopeLabel: '作用域',
       scopeSystem: '系统',
       scopeUser: '用户',
-      scopeSystemHint: '整机生效，需要 root：/usr/local/lib/systemd/system',
-      scopeUserHint: '仅当前账号：/usr/local/lib/systemd/user',
+      scopeSystemHint: '系统：/usr/local/lib/systemd/system',
+      scopeUserHint: '用户：/usr/local/lib/systemd/user',
       listenLabel: '监听地址',
       listenHint: 'host:port，或 unix socket 的绝对路径；可添加多条。',
       listenAdd: '添加地址',
@@ -174,7 +171,7 @@ window.__ModuleLoader__.load({
       installing: '安装中…',
       uninstall: '卸载',
       uninstalling: '卸载中…',
-      confirmUninstall: '再次点击以移除这些 unit',
+      confirmUninstall: '再次点击',
       controlTitle: '控制',
       socketGroup: '套接字',
       serviceGroup: '服务',
@@ -185,15 +182,12 @@ window.__ModuleLoader__.load({
       disable: '禁用',
       busy: '处理中…',
       waitingRestart: '正在等待服务重新启动…',
-      startHint: '启动套接字会立即拉起服务。',
       selfWarning: '当前 dsh 正是运行中的服务：停止、重启或卸载会中断本连接。',
       armSelf: '再次点击以继续',
-      noUnits: '请先安装服务。unit 存在之前控制按钮保持禁用。',
       logTitle: '最近操作',
       saved: '设置已保存。重新安装后才会写入 unit。',
       installed: '服务已安装。',
       uninstalled: '服务已移除。',
-      nextStep: '启动套接字后打开 {url}。',
       loadFailed: '无法读取服务状态。',
       actionFailed: '操作失败。',
       unsupported: '当前主机上没有 systemd。',
@@ -232,7 +226,6 @@ window.__ModuleLoader__.load({
 .dsd-card { min-width: 0; padding: 12px 14px; border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 12px; background: var(--dsw-alias-bg-layer-1); }
 .dsd-cardHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 2px; }
 .dsd-cardTitle { margin: 0; font-size: 13px; line-height: 22px; font-weight: 500; }
-.dsd-cardHint { margin: 2px 0 6px; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-secondary); }
 .dsd-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 0.5px solid var(--dsw-alias-border-l1); font-size: 13px; line-height: 20px; }
 .dsd-row:last-child { border-bottom: none; }
 .dsd-name { color: var(--dsw-alias-label-secondary); flex: none; }
@@ -255,12 +248,14 @@ window.__ModuleLoader__.load({
 .dsd-input:disabled, .dsd-textarea:disabled { opacity: 0.6; cursor: default; }
 .dsd-input[aria-invalid="true"], .dsd-textarea[aria-invalid="true"] { border-color: var(--dsw-alias-state-error-primary); }
 .dsd-input:focus-visible, .dsd-textarea:focus-visible, .dsd-btn:focus-visible, .dsd-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
-.dsd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.dsd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.dsd-groupLabel + .dsd-actions { margin-top: 6px; }
 .dsd-btn { font: inherit; font-size: 13px; line-height: 20px; min-height: 28px; padding: 3px 12px; color: var(--dsw-alias-label-primary); background: transparent; border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 8px; cursor: pointer; }
 .dsd-btn:hover:not(:disabled) { background: var(--dsw-alias-bg-layer-2); }
 .dsd-btn:disabled { opacity: 0.55; cursor: default; }
 .dsd-btn[data-tone="primary"] { color: var(--dsw-alias-brand-primary); border-color: var(--dsw-alias-brand-primary); }
 .dsd-btn[data-tone="danger"] { color: var(--dsw-alias-state-error-primary); border-color: var(--dsw-alias-state-error-primary); }
+.dsd-btn-sm { min-height: 26px; padding: 2px 9px; font-size: 12px; }
 .dsd-listen { display: flex; flex-direction: column; gap: 6px; }
 .dsd-listen-row { display: flex; align-items: center; gap: 6px; }
 .dsd-listen-row .dsd-input { flex: 1; min-width: 0; }
@@ -279,16 +274,14 @@ window.__ModuleLoader__.load({
 .dsd-log { margin: 8px 0 0; padding: 8px 10px; max-height: 180px; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-secondary); background: var(--dsw-alias-bg-base); border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .dsd-files { margin: 6px 0 0; padding: 0; list-style: none; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-secondary); }
 .dsd-files li { overflow-wrap: anywhere; }
-.dsd-group { min-width: 0; padding: 10px 12px; border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 8px; }
-.dsd-group + .dsd-group { margin-top: 10px; }
-.dsd-groupLabel { margin: 0 0 2px; font-size: 12px; line-height: 18px; font-weight: 500; color: var(--dsw-alias-label-primary); }
-.dsd-group .dsd-actions { margin-top: 8px; }
+.dsd-groupLabel { margin: 10px 0 0; font-size: 12px; line-height: 18px; font-weight: 500; color: var(--dsw-alias-label-primary); }
+.dsd-groupLabel:first-of-type { margin-top: 4px; }
 @media (max-width: 560px) {
   .dsd-grid { grid-template-columns: minmax(0, 1fr); }
   .dsd-row { flex-direction: column; align-items: flex-start; gap: 2px; }
   .dsd-value { text-align: left; width: 100%; }
   .dsd-clip { max-width: 100%; }
-  .dsd-group .dsd-actions { gap: 6px; }
+  .dsd-actions { gap: 6px; }
 }
 `
 
@@ -707,26 +700,23 @@ window.__ModuleLoader__.load({
             className: 'dsd-btn', type: 'button', 'data-tone': 'primary',
             disabled: running || invalid || !supported,
             onClick: () => { void perform('install', payload(), 'install', t('installed')) },
-          }, state.busy === 'install' ? t('installing') : t('install'))),
-        installed
-          ? h('div', { className: 'dsd-group', style: { marginTop: '12px' } },
-              h('p', { className: 'dsd-groupLabel' }, t('uninstall')),
-              h('p', { className: 'dsd-hint' }, isService ? t('selfWarning') : t('reloadHint')),
-              h('div', { className: 'dsd-actions' },
-                h('button', {
-                  className: 'dsd-btn', type: 'button', 'data-tone': 'danger',
-                  disabled: running || !supported,
-                  onClick: () => {
-                    if (armed !== 'uninstall') {
-                      setArmed('uninstall')
-                      return
-                    }
-                    void perform('uninstall', { scope: draft.scope }, 'uninstall', t('uninstalled'), isService)
-                  },
-                }, state.busy === 'uninstall'
-                  ? t('uninstalling')
-                  : armed === 'uninstall' ? t('confirmUninstall') : t('uninstall'))))
-          : null,
+          }, state.busy === 'install' ? t('installing') : t('install')),
+          installed
+            ? h('button', {
+                className: 'dsd-btn dsd-btn-sm', type: 'button', 'data-tone': 'danger',
+                disabled: running || !supported,
+                ...(isService ? { title: t('selfWarning') } : {}),
+                onClick: () => {
+                  if (armed !== 'uninstall') {
+                    setArmed('uninstall')
+                    return
+                  }
+                  void perform('uninstall', { scope: draft.scope }, 'uninstall', t('uninstalled'), isService)
+                },
+              }, state.busy === 'uninstall'
+                ? t('uninstalling')
+                : armed === 'uninstall' ? t('confirmUninstall') : t('uninstall'))
+            : null),
         h('p', { className: 'dsd-hint' }, t('reloadHint')),
       ))
 
@@ -752,26 +742,18 @@ window.__ModuleLoader__.load({
 
       cards.push(h('section', { className: 'dsd-card', key: 'controls' },
         h('h3', { className: 'dsd-cardTitle' }, t('controlTitle')),
-        h('p', { className: 'dsd-cardHint' }, t('startHint')),
-        installed && !socketActive
-          ? h('p', { className: 'dsd-hint', role: 'status' }, t('nextStep', { url: status.publicUrl }))
-          : null,
-        installed ? null : h('p', { className: 'dsd-hint' }, t('noUnits')),
-        h('div', { className: 'dsd-group' },
-          h('p', { className: 'dsd-groupLabel' }, `${t('socketGroup')} · ${stateLabel(t, socket.activeState)}`),
-          h('div', { className: 'dsd-actions' },
-            controlButton('socket', 'start', t('start')),
-            controlButton('socket', 'stop', t('stop')),
-            controlButton('socket', 'restart', t('restart')),
-            controlButton('socket', 'enable', t('enable')),
-            controlButton('socket', 'disable', t('disable')))),
-        h('div', { className: 'dsd-group' },
-          h('p', { className: 'dsd-groupLabel' }, `${t('serviceGroup')} · ${stateLabel(t, service.activeState)}`),
-          h('div', { className: 'dsd-actions' },
-            controlButton('service', 'start', t('start')),
-            controlButton('service', 'stop', t('stop')),
-            controlButton('service', 'restart', t('restart')))),
-        isService ? h('p', { className: 'dsd-hint' }, t('selfWarning')) : null,
+        h('p', { className: 'dsd-groupLabel' }, `${t('socketGroup')} · ${stateLabel(t, socket.activeState)}`),
+        h('div', { className: 'dsd-actions' },
+          controlButton('socket', 'start', t('start')),
+          controlButton('socket', 'stop', t('stop')),
+          controlButton('socket', 'restart', t('restart')),
+          controlButton('socket', 'enable', t('enable')),
+          controlButton('socket', 'disable', t('disable'))),
+        h('p', { className: 'dsd-groupLabel' }, `${t('serviceGroup')} · ${stateLabel(t, service.activeState)}`),
+        h('div', { className: 'dsd-actions' },
+          controlButton('service', 'start', t('start')),
+          controlButton('service', 'stop', t('stop')),
+          controlButton('service', 'restart', t('restart'))),
       ))
 
       // ---- installed files ----------------------------------------------
