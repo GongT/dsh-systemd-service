@@ -55,6 +55,8 @@ window.__ModuleLoader__.load({
       internalPortError: 'Enter a port from 1 to 65535.',
       internalPortConflict: 'Must differ from every listen port.',
       proxyLabel: 'Proxy',
+      guestLabel: 'Token-free entry',
+      guestHint: '/guest signs any reachable visitor in; bookmark it for quick access.',
       entryLabel: 'Login link',
       entryHint: 'Contains this process login token; opening it signs this browser in.',
       copy: 'Copy',
@@ -161,6 +163,8 @@ window.__ModuleLoader__.load({
       internalPortError: '请填 1–65535。',
       internalPortConflict: '不能与任何监听端口相同。',
       proxyLabel: '代理',
+      guestLabel: '免 token 入口',
+      guestHint: '/guest 会为任何能访问到的人直接登录，可直接收藏该地址。',
       entryLabel: '登录链接',
       entryHint: '含本次进程的登录令牌，打开即完成本浏览器登录。',
       copy: '复制',
@@ -399,6 +403,7 @@ window.__ModuleLoader__.load({
           internalPort: String(status.options.internalPort),
           trustedHosts: status.options.trustedHosts.join('\n'),
           autoExit: status.options.autoExit,
+          guest: status.options.guest,
           idleTimeoutSeconds: String(status.options.idleTimeoutSeconds),
           workdir: status.options.workdir,
         })
@@ -438,6 +443,7 @@ window.__ModuleLoader__.load({
         internalPort: String(status.options.internalPort),
         trustedHosts: status.options.trustedHosts.join('\n'),
         autoExit: status.options.autoExit,
+        guest: status.options.guest,
         idleTimeoutSeconds: String(status.options.idleTimeoutSeconds),
         workdir: status.options.workdir,
       })
@@ -464,6 +470,7 @@ window.__ModuleLoader__.load({
         internalPort: Number(draft.internalPort),
         trustedHosts: draft.trustedHosts.split('\n').map(line => line.trim()).filter(Boolean),
         autoExit: draft.autoExit,
+        guest: draft.guest,
         idleTimeoutSeconds: Number(draft.idleTimeoutSeconds),
         workdir: draft.workdir.trim(),
       })
@@ -612,6 +619,15 @@ window.__ModuleLoader__.load({
                 },
               }, copied ? t('copied') : t('copy')))
           : '—'),
+        statusRow(t('guestLabel'), status.guest?.active
+          ? h('a', {
+              className: 'dsd-mono dsd-clip',
+              href: `${status.publicUrl}/guest`,
+              target: '_blank',
+              rel: 'noreferrer',
+              title: t('guestHint'),
+            }, `${status.publicUrl}/guest`)
+          : '—'),
         statusRow(t('installedLabel'), installed
           ? clipped(install.dir)
           : Chip(partial ? t('installedPartial') : t('installedNo'), partial ? 'warn' : 'idle')),
@@ -730,6 +746,19 @@ window.__ModuleLoader__.load({
             }, h('span', { className: 'dsd-knob' })),
             h('span', { className: 'dsd-fieldLabel' }, t('autoExitLabel'))),
           h('span', { className: 'dsd-hint dsd-switchHint', id: 'dsd-autoexit-hint' }, t('autoExitHint'))),
+        h('div', { className: 'dsd-switchRow' },
+          h('div', { className: 'dsd-switchLine' },
+            h('button', {
+              type: 'button', role: 'switch', className: 'dsd-switch',
+              'aria-checked': draft.guest ? 'true' : 'false',
+              'aria-label': t('guestLabel'),
+              'aria-describedby': 'dsd-guest-hint',
+              'data-on': draft.guest ? 'true' : 'false',
+              disabled: running,
+              onClick: () => edit({ guest: !draft.guest }),
+            }, h('span', { className: 'dsd-knob' })),
+            h('span', { className: 'dsd-fieldLabel' }, t('guestLabel'))),
+          h('span', { className: 'dsd-hint dsd-switchHint', id: 'dsd-guest-hint' }, t('guestHint'))),
         h('div', { className: 'dsd-actions' },
           h('button', {
             className: 'dsd-btn', type: 'button', disabled: running || !dirty || invalid || !supported,

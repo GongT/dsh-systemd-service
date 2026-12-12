@@ -14,12 +14,16 @@ For the chosen scope (`/usr/local/lib/systemd/system` or
 
 | File | Location | Role |
 |---|---|---|
-| `dsh-web.socket` | `/usr/local/lib/systemd/{system,user}` | One `ListenStream=` per endpoint — `host:port` or an absolute unix socket path; `Accept=no`, `Service=dsh-web-proxyd.service`, `WantedBy=sockets.target` |
-| `dsh-web-proxyd.service` | same | `systemd-socket-proxyd` forwarding those endpoints to `127.0.0.1:<dsh port>`; `BindsTo=dsh-web.service` so it lives exactly as long as the backend |
-| `dsh-web.service` | same | `Type=notify`, `NotifyAccess=all`, `EnvironmentFile=~/.dsh/data/systemd-service/dsh-web.env`, `ExecStart=/usr/local/libexec/dsh/dsh-web-launch`; no `[Install]` section, so it can never be enabled and runs only on demand |
-| `dsh-web-launch` | `/usr/local/libexec/dsh` | POSIX `sh` launcher that turns the environment file into `dsh web` arguments |
-| `dsh-web.env` | `~/.dsh/data/systemd-service` | Every install setting, read by the service through `EnvironmentFile=` |
+| `deepseek-harness.socket` | `/usr/local/lib/systemd/{system,user}` | One `ListenStream=` per endpoint — `host:port` or an absolute unix socket path; `Accept=no`, `Service=deepseek-harness-proxyd.service`, `WantedBy=sockets.target` |
+| `deepseek-harness-proxyd.service` | same | `systemd-socket-proxyd` forwarding those endpoints to `127.0.0.1:<dsh port>`; `BindsTo=deepseek-harness.service` so it lives exactly as long as the backend |
+| `deepseek-harness.service` | same | `Type=notify`, `NotifyAccess=all`, `EnvironmentFile=~/.dsh/data/systemd-service/deepseek-harness.env`, `ExecStart=/usr/local/libexec/dsh/deepseek-harness-launch`; no `[Install]` section, so it can never be enabled and runs only on demand |
+| `deepseek-harness-launch` | `/usr/local/libexec/dsh` | POSIX `sh` launcher that turns the environment file into `dsh web` arguments |
+| `deepseek-harness.env` | `~/.dsh/data/systemd-service` | Every install setting, read by the service through `EnvironmentFile=` |
 | `options.json` | `~/.dsh/data/systemd-service` | Settings remembered by the page, applied on the next install |
+| `entry-url` | `~/.dsh/data/systemd-service` | The signed login link of the running process, mode 0600 |
+
+Installing also retires the units of the first release (`dsh-web.*`), so a
+renamed installation never fights the old ones for the same ports.
 
 `dsh web` cannot consume an inherited listening descriptor, so the public
 endpoints belong to the socket unit and systemd's own
@@ -50,7 +54,7 @@ reinstall. The values are:
   and restarts both on the next request.
 - **Working directory** — `WorkingDirectory=` of the service.
 
-They reach the service as `DSH_SYSTEMD_*` entries in `dsh-web.env`
+They reach the service as `DSH_SYSTEMD_*` entries in `deepseek-harness.env`
 (`SCOPE`, `LISTEN`, `INTERNAL_PORT`, `PUBLIC_URL`, `TRUSTED_HOSTS`, `AUTO_EXIT`,
 `IDLE_TIMEOUT`, `WORKDIR`, `PROFILE`, `ENTRY`, `NODE`) beside `DSH_HOME`,
 `NODE_PATH`, `PATH` and `HOME`.
@@ -65,6 +69,27 @@ activates the service immediately instead of waiting for the first real browser
 request. Stopping or restarting while this
 process *is* the service asks for a second click and then waits for the service
 to answer again.
+
+## Token-free entry
+
+Every `dsh web` process mints a fresh login token, and only that token (or a
+Cookie obtained with it) authenticates a browser. The token cannot be disabled.
+
+With **Token-free entry** on, the plugin serves an anonymous `GET /guest` that
+redirects to the current signed login link, so bookmarking
+`http://<listen address>/guest` signs a browser in without copying a token. The
+status card shows that URL, and the signed link is also readable as described
+above.
+
+`/guest` removes the token requirement for anyone who can already reach a listen
+address. WebServer still refuses other authorities and `sec-fetch-site:
+cross-site` requests, so a foreign page cannot use it, but a local user or
+process can. Turn it off if the service is reachable from a network you do not
+trust.
+
+The unauthenticated "Connect to this Host" page is rendered by the Remote
+Connection feature and offers no extension point, so `/guest` is the supported
+way to avoid the manual token entry.
 
 ## Requirements and limitations
 

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Systemd 服务",
-    "description": "把当前 dsh web 放在 systemd 的套接字与代理之后：套接字可同时监听若干 TCP 端口与 unix socket，首个连接到达时启动服务；无客户端且无 Agent 工作时两者一并退出。设置页显示当前进程是否为该服务、各 unit 的运行状态，并可安装、卸载、启停，记住监听地址、dsh 端口与受信任主机。仅适用于 Linux + systemd，安装需要 root。",
+    "description": "把当前 dsh web 放在 systemd 的套接字与代理之后：套接字可同时监听若干 TCP 端口与 unix socket，首个连接到达时启动服务，无客户端且无 Agent 工作时除套接字外全部退出。设置页显示当前进程是否为该服务、各 unit 的运行状态与当前登录链接，并可安装、卸载、启停，记住监听地址、dsh 端口与受信任主机；免 token 入口可直接打开完成登录。仅适用于 Linux + systemd，安装需要 root。",
     "detail": "docs/DETAIL.zh.md"
   }
 }
