@@ -2,7 +2,7 @@
 # Tunables live here so a user can override them without editing the package.
 - insert:
     - id: systemd-service
-      name: '@local/dsh-systemd-service'
+      name: '@gongt/dsh-systemd-service'
       config:
         # Send READY=1 over `systemd-notify` when this process runs under systemd.
         notify: true

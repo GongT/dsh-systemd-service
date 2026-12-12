@@ -1,4 +1,4 @@
-# @local/dsh-systemd-service
+# @gongt/dsh-systemd-service
 
 [English](README.md) | 中文
 

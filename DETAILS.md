@@ -1,6 +1,6 @@
 # Implementation details
 
-Reference for `@local/dsh-systemd-service`. User-facing usage lives in
+Reference for `@gongt/dsh-systemd-service`. User-facing usage lives in
 [README.md](README.md).
 
 ## What it installs

@@ -1,7 +1,6 @@
 {
   "name": "@gongt/dsh-systemd-service",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "description": "Install dsh web as a socket-activated systemd service.",
   "exports": {
@@ -22,6 +21,16 @@
     "DETAILS.md",
     "README.zh.md"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GongT/dsh-systemd-service.git"
+  },
+  "bugs": {
+    "url": "https://github.com/GongT/dsh-systemd-service/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"

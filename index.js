@@ -1,5 +1,5 @@
 /**
- * Host half of @local/dsh-systemd-service.
+ * Host half of @gongt/dsh-systemd-service.
  *
  * Everything systemd-facing lives in `./lib/host`: unit generation, `systemctl`
  * invocations, `systemd-notify` notifications, the socket-activation relay and

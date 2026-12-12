@@ -1,0 +1,82 @@
+# Checks the package on every pull request and releases it from `v*` tags.
+#
+# This project has no build step: the files in this repository are the files in
+# the tarball. Publishing uses npm Trusted Publishing (OIDC), so the workflow
+# holds no npm token and no 2FA code — npm trusts this repository, this file
+# name and this job's identity instead.
+#
+# One-time setup, after the first `npm publish` from a maintainer machine has
+# claimed the package name:
+#
+#   1. npmjs.com → the package → Settings → Trusted publishing →
+#      GitHub Actions: owner `GongT`, repository `dsh-systemd-service`,
+#      workflow `publish.yml`.
+#   2. Add the repository on GitHub (`GongT/dsh-systemd-service`), which the
+#      `repository` field in package.json already names.
+#
+# Do not pass `registry-url` to setup-node: it writes an `.npmrc` keyed to
+# `NODE_AUTH_TOKEN`, and that shadows the tokenless OIDC flow.
+
+name: Publish
+
+on:
+  push:
+    tags:
+      - 'v*'
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify package
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Tag matches package.json
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "${TAG#v}" != "$version" ]; then
+            echo "::error::tag $TAG does not match package.json version $version"
+            exit 1
+          fi
+      - name: Syntax check
+        run: git ls-files -z '*.js' | xargs -0 -r -n1 node --check
+      - name: Show package contents
+        run: npm pack --dry-run
+
+  publish:
+    name: Publish to npm
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the GitHub release
+      id-token: write # OIDC identity for npm Trusted Publishing and provenance
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: npm publish
+        run: npm publish --provenance
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" \
+              --verify-tag --generate-notes --title "$GITHUB_REF_NAME"

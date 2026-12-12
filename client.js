@@ -7,7 +7,7 @@
  * from the shared module table, no Harness Client package imported as a value.
  */
 window.__ModuleLoader__.load({
-  id: '@local/dsh-systemd-service',
+  id: '@gongt/dsh-systemd-service',
   factory(require) {
     const React = require('react')
     const h = React.createElement
