@@ -1,11 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="Systemd service">
   <defs>
-    <linearGradient id="dshSystemdRing" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#3b9ae6"/>
-      <stop offset="1" stop-color="#1f63b8"/>
-    </linearGradient>
+    <filter id="dsdWhaleGhost" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="0.55"/>
+    </filter>
   </defs>
-  <path d="M27 12.7 A 11 11 0 1 1 9 12.7" fill="none" stroke="url(#dshSystemdRing)" stroke-width="2.8" stroke-linecap="round"/>
-  <path d="M18 6.5 V17" fill="none" stroke="url(#dshSystemdRing)" stroke-width="2.8" stroke-linecap="round"/>
-  <circle cx="18" cy="19" r="3.1" fill="#2f7fd0"/>
+
+  <!-- A whalesong ghost behind the mark: grey, half transparent, softened. -->
+  <g filter="url(#dsdWhaleGhost)" fill="#8b93a1" opacity="0.5">
+    <path d="M10.2 20.6 C10.4 17.4 14 16.1 17.8 16.3 C21.2 16.5 23.4 18.1 24.4 19.9 C22.8 21.9 20 23.2 16.8 23.2 C14 23.2 11.6 22.4 10.2 20.6 Z"/>
+    <path d="M24.4 19.9 L26.8 17.3 L26 20 L26.8 22.7 Z"/>
+    <path d="M15.2 22.9 L16.3 25.1 L18.1 23.4 Z"/>
+    <path d="M12.6 15.8 C12.6 13.9 14.4 13.9 14.4 12.1" fill="none" stroke="#8b93a1" stroke-width="1.1" stroke-linecap="round"/>
+  </g>
+
+  <!-- Light rim keeps the monochrome mark readable on a dark tile. -->
+  <g fill="none" stroke="#f7f8fa" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10.6 3.2 C7.4 3.2 6.6 6.2 6.6 9.6 L6.6 14.4 C6.6 16.4 5.8 17.6 4.2 18 C5.8 18.4 6.6 19.6 6.6 21.6 L6.6 26.4 C6.6 29.8 7.4 32.8 10.6 32.8"/>
+    <path d="M25.4 3.2 C28.6 3.2 29.4 6.2 29.4 9.6 L29.4 14.4 C29.4 16.4 30.2 17.6 31.8 18 C30.2 18.4 29.4 19.6 29.4 21.6 L29.4 26.4 C29.4 29.8 28.6 32.8 25.4 32.8"/>
+  </g>
+  <g fill="#f7f8fa">
+    <circle cx="13.6" cy="19.4" r="4.8"/>
+    <path d="M18.1 12.9 L26 19.4 L18.1 25.9 Z"/>
+  </g>
+
+  <!-- Braces hold the whale; the systemd OK mark sits in front. -->
+  <g fill="none" stroke="#1b2027" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10.6 3.2 C7.4 3.2 6.6 6.2 6.6 9.6 L6.6 14.4 C6.6 16.4 5.8 17.6 4.2 18 C5.8 18.4 6.6 19.6 6.6 21.6 L6.6 26.4 C6.6 29.8 7.4 32.8 10.6 32.8"/>
+    <path d="M25.4 3.2 C28.6 3.2 29.4 6.2 29.4 9.6 L29.4 14.4 C29.4 16.4 30.2 17.6 31.8 18 C30.2 18.4 29.4 19.6 29.4 21.6 L29.4 26.4 C29.4 29.8 28.6 32.8 25.4 32.8"/>
+  </g>
+  <g fill="#12161c">
+    <circle cx="13.6" cy="19.4" r="3.7"/>
+    <path d="M18.9 13.8 L25 19.4 L18.9 25 Z"/>
+  </g>
 </svg>

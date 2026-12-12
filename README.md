@@ -1,116 +1,36 @@
 # @local/dsh-systemd-service
 
-Runs this `dsh web` as a **socket-activated, `Type=notify` systemd service** and
-manages it from **Settings → Systemd service**.
+Runs this `dsh web` as a systemd service and manages it from the app.
 
-Everything systemd-facing is a command: units are written as files, `systemctl`
-performs each unit operation, and `systemd-notify` carries readiness, status and
-the idle stop. No `libsystemd` binding is loaded into the Node process.
+## Use it
 
-## What it installs
+1. Open **Settings → Systemd service**.
+2. Choose the listen addresses (at least one `127.0.0.1:8888` style address or
+   absolute unix socket path), the dsh port, the working directory and the
+   switches you want.
+3. Press **Install service**, then **Socket → Start**.
+4. Open the address shown under **Current state** — or press the login link row
+   to sign this browser in.
+5. Bookmark `/guest` on that address (with **Token-free entry** on) to skip the
+   login token next time.
 
-For the chosen scope (`/usr/local/lib/systemd/system` or
-`/usr/local/lib/systemd/user`) it writes four files:
+The socket keeps the address alive; the service starts on the first connection
+and stops itself when nobody is using it, so nothing runs in the background.
 
-| File | Location | Role |
-|---|---|---|
-| `deepseek-harness.socket` | `/usr/local/lib/systemd/{system,user}` | One `ListenStream=` per endpoint — `host:port` or an absolute unix socket path; `Accept=no`, `Service=deepseek-harness-proxyd.service`, `WantedBy=sockets.target` |
-| `deepseek-harness-proxyd.service` | same | `systemd-socket-proxyd` forwarding those endpoints to `127.0.0.1:<dsh port>`; `BindsTo=deepseek-harness.service` so it lives exactly as long as the backend |
-| `deepseek-harness.service` | same | `Type=notify`, `NotifyAccess=all`, `EnvironmentFile=~/.dsh/data/systemd-service/deepseek-harness.env`, `ExecStart=/usr/local/libexec/dsh/deepseek-harness-launch`; no `[Install]` section, so it can never be enabled and runs only on demand |
-| `deepseek-harness-launch` | `/usr/local/libexec/dsh` | POSIX `sh` launcher that turns the environment file into `dsh web` arguments |
-| `deepseek-harness.env` | `~/.dsh/data/systemd-service` | Every install setting, read by the service through `EnvironmentFile=` |
-| `options.json` | `~/.dsh/data/systemd-service` | Settings remembered by the page, applied on the next install |
-| `entry-url` | `~/.dsh/data/systemd-service` | The signed login link of the running process, mode 0600 |
+## Everyday actions
 
-Installing also retires the units of the first release (`dsh-web.*`), so a
-renamed installation never fights the old ones for the same ports.
+- **Save settings** remembers values, **Install service** applies them.
+- **Uninstall** removes everything the plugin wrote.
+- **Current state** shows whether this window is the service, what the socket and
+  service are doing, the address to open and the last actions.
 
-`dsh web` cannot consume an inherited listening descriptor, so the public
-endpoints belong to the socket unit and systemd's own
-[`systemd-socket-proxyd`](https://www.freedesktop.org/software/systemd/man/systemd-socket-proxyd.html)
-carries them to the loopback port `dsh web` binds. Because the proxy is
-`BindsTo=` the backend, an idle exit takes the proxy down too, while the
-still-enabled socket keeps the endpoints and starts the whole chain again on
-the next connection.
+## Before you start
 
-## Settings
+- Linux with systemd.
+- Installing needs root, for the user scope too. Starting a user unit does not.
+- The service always runs the `web` profile.
 
-**Save settings** remembers values in
-`$DSH_HOME/data/systemd-service/options.json`; **Install service** applies them
-to the units and the environment file. The status card always shows what the
-installed units carry, so the page says when saved settings still wait for a
-reinstall. The values are:
+## More
 
-- **Scope** — system or user units.
-- **Listen addresses** — at least one, each `host:port` or an absolute unix
-  socket path; all of them belong to the socket unit.
-- **dsh port** — the loopback port `dsh web` binds; the proxy forwards into it.
-  It must differ from every listen port.
-- **Trusted hosts** — one authority per line, turned into repeated
-  `--trusted-host` flags by the launcher. Add the host name a proxy or front end
-  presents when it is not loopback.
-- **Stop when idle** and **idle timeout** — no browser client and no running
-  Agent for that long stops the service and its proxy; the socket stays enabled
-  and restarts both on the next request.
-- **Working directory** — `WorkingDirectory=` of the service.
-
-They reach the service as `DSH_SYSTEMD_*` entries in `deepseek-harness.env`
-(`SCOPE`, `LISTEN`, `INTERNAL_PORT`, `PUBLIC_URL`, `TRUSTED_HOSTS`, `AUTO_EXIT`,
-`IDLE_TIMEOUT`, `WORKDIR`, `PROFILE`, `ENTRY`, `NODE`) beside `DSH_HOME`,
-`NODE_PATH`, `PATH` and `HOME`.
-
-## Controls
-
-The page reports whether the current process is the service, whether the socket
-is enabled and active, which port it listens on and which URL it serves, and
-offers start, stop and restart for both units, plus enable and disable for the
-socket. Starting the socket also opens one connection to it, so systemd
-activates the service immediately instead of waiting for the first real browser
-request. Stopping or restarting while this
-process *is* the service asks for a second click and then waits for the service
-to answer again.
-
-## Token-free entry
-
-Every `dsh web` process mints a fresh login token, and only that token (or a
-Cookie obtained with it) authenticates a browser. The token cannot be disabled.
-
-With **Token-free entry** on, the plugin serves an anonymous `GET /guest` that
-redirects to the current signed login link, so bookmarking
-`http://<listen address>/guest` signs a browser in without copying a token. The
-status card shows that URL, and the signed link is also readable as described
-above.
-
-`/guest` removes the token requirement for anyone who can already reach a listen
-address. WebServer still refuses other authorities and `sec-fetch-site:
-cross-site` requests, so a foreign page cannot use it, but a local user or
-process can. Turn it off if the service is reachable from a network you do not
-trust.
-
-The unauthenticated "Connect to this Host" page is rendered by the Remote
-Connection feature and offers no extension point, so `/guest` is the supported
-way to avoid the manual token entry.
-
-## Requirements and limitations
-
-- Linux with systemd. `/usr/local/lib/systemd/{system,user}` must be on the unit
-  load path (it is on stock systemd builds, including Fedora and Debian).
-- Both unit directories are root-owned, so **installing needs root for either
-  scope**; only starting a user unit does not.
-- `systemd-socket-proxyd` must exist (it ships with systemd).
-- The service and proxy units have no `[Install]` section: they cannot be
-  enabled and run only per connection. Enable the socket instead.
-- A unix-socket-only setup advertises no URL; reach it through whatever front
-  end owns that socket, and list that front end's authority under trusted hosts
-  when it is not loopback.
-- Readiness is reported by this plugin. Disabling the bundle leaves the service
-  waiting for a notification until `TimeoutStartSec`.
-- The service always boots the `web` profile (`dsh web`).
-- A session that is not the service can still install and control it; that is
-  what "not the service" means on the page.
-
-## Uninstall
-
-Use **Uninstall** on the page: it stops and disables both units, removes the four
-generated files and reloads systemd. Removing the bundle alone leaves the units
-in place.
+Implementation, file locations, settings reference and security notes:
+[details](DETAILS.md).
