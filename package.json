@@ -3,12 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Install this dsh web as a socket-activated, Type=notify systemd service and manage it from Settings.",
+  "description": "Install dsh web as a socket-activated systemd service.",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./icon": "./icon.png"
   },
   "files": [
     "index.js",
@@ -17,7 +17,7 @@
     "cordis.patch.yml",
     "locale/*.json",
     "docs",
-    "icon.svg",
+    "icon.png",
     "README.md",
     "DETAILS.md",
     "README.zh.md"
