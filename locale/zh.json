@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Systemd 服务",
+    "description": "把当前 dsh web 安装为 socket 激活、Type=notify 的 systemd 服务，unit 位于 /usr/local/lib/systemd，并在“设置 > Systemd 服务”页面中管理。页面显示当前进程是否为该服务、socket 是否 enable，并提供安装、卸载、启动、停止、重启与 enable/disable socket 和 service。端口、监听地址与受信任主机会被记住，并通过 EnvironmentFile= 传给服务。就绪通知与空闲退出使用 systemd-notify 命令，不加载 libsystemd。当既无浏览器客户端也无 Agent 工作时服务自动退出，仍处于 enable 的 socket 会在下一次请求时重新拉起它。系统级 unit 需要 root。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

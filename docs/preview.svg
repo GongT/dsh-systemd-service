@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="A browser connects to a systemd socket, which starts the dsh web service, which stops itself once idle">
+  <defs>
+    <linearGradient id="dsdServiceFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b9ae6" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#1f63b8" stop-opacity="0.08"/>
+    </linearGradient>
+    <marker id="dsdArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#6b7f94"/>
+    </marker>
+  </defs>
+
+  <!-- browser -->
+  <rect x="36" y="86" width="150" height="112" rx="14" fill="none" stroke="#3b9ae6" stroke-width="3"/>
+  <line x1="36" y1="114" x2="186" y2="114" stroke="#3b9ae6" stroke-width="3"/>
+  <circle cx="56" cy="100" r="4" fill="#3b9ae6"/>
+  <circle cx="70" cy="100" r="4" fill="#3b9ae6" opacity="0.6"/>
+  <circle cx="84" cy="100" r="4" fill="#3b9ae6" opacity="0.35"/>
+  <rect x="56" y="130" width="110" height="9" rx="4.5" fill="#3b9ae6" opacity="0.35"/>
+  <rect x="56" y="150" width="82" height="9" rx="4.5" fill="#3b9ae6" opacity="0.22"/>
+  <rect x="56" y="170" width="96" height="9" rx="4.5" fill="#3b9ae6" opacity="0.22"/>
+
+  <!-- first hop -->
+  <line x1="204" y1="142" x2="252" y2="142" stroke="#6b7f94" stroke-width="3" marker-end="url(#dsdArrow)"/>
+
+  <!-- socket -->
+  <rect x="264" y="98" width="104" height="88" rx="16" fill="none" stroke="#1f63b8" stroke-width="3"/>
+  <rect x="292" y="122" width="12" height="30" rx="6" fill="#1f63b8"/>
+  <rect x="328" y="122" width="12" height="30" rx="6" fill="#1f63b8"/>
+  <circle cx="316" cy="168" r="6" fill="#3b9ae6"/>
+
+  <!-- second hop -->
+  <line x1="386" y1="142" x2="434" y2="142" stroke="#6b7f94" stroke-width="3" marker-end="url(#dsdArrow)"/>
+
+  <!-- service -->
+  <rect x="446" y="86" width="158" height="112" rx="16" fill="url(#dsdServiceFill)" stroke="#1f63b8" stroke-width="3"/>
+  <path d="M544 116 A 21 21 0 1 1 506 116" fill="none" stroke="#2f7fd0" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M525 104 V130" fill="none" stroke="#2f7fd0" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="525" cy="134" r="5.5" fill="#3b9ae6"/>
+
+  <!-- idle return path -->
+  <path d="M525 216 Q 525 258 402 258 H 176 Q 110 258 110 216" fill="none" stroke="#6b7f94" stroke-width="3" stroke-dasharray="9 8" marker-end="url(#dsdArrow)"/>
+  <circle cx="110" cy="230" r="5" fill="#6b7f94" opacity="0.55"/>
+</svg>

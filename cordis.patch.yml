@@ -1,0 +1,15 @@
+# Host half: owns the systemd operations this bundle exposes to the Settings page.
+# Tunables live here so a user can override them without editing the package.
+- insert:
+    - id: systemd-service
+      name: '@local/dsh-systemd-service'
+      config:
+        # Send READY=1 over `systemd-notify` when this process runs under systemd.
+        notify: true
+        # Leave a socket-activated service once no browser client and no Agent
+        # work remain. Off for a service started without socket activation.
+        autoExit: true
+        # Quiet period before the idle service stops itself.
+        idleTimeoutSeconds: 600
+        # Poll interval of the idle watcher.
+        idleCheckIntervalSeconds: 15

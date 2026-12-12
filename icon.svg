@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="Systemd service">
+  <defs>
+    <linearGradient id="dshSystemdRing" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b9ae6"/>
+      <stop offset="1" stop-color="#1f63b8"/>
+    </linearGradient>
+  </defs>
+  <path d="M27 12.7 A 11 11 0 1 1 9 12.7" fill="none" stroke="url(#dshSystemdRing)" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M18 6.5 V17" fill="none" stroke="url(#dshSystemdRing)" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="18" cy="19" r="3.1" fill="#2f7fd0"/>
+</svg>

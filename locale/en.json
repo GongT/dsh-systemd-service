@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Systemd service",
+    "description": "Installs this dsh web as a socket-activated, Type=notify systemd service under /usr/local/lib/systemd and controls it from Settings > Systemd service. The page reports whether this process is the service and whether the socket is enabled, then installs, uninstalls, starts, stops, restarts and enables the socket and the service. Port, bind address and trusted hosts are remembered and reach the service through an EnvironmentFile=. Readiness and the idle stop use systemd-notify; no libsystemd binding is loaded. The service stops itself when no browser client and no Agent work remain, and the still-enabled socket starts it again on the next request. System-scope units need root.",
+    "detail": "docs/DETAIL.md"
+  }
+}
