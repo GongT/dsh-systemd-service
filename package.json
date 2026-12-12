@@ -1,5 +1,5 @@
 {
-  "name": "@local/dsh-systemd-service",
+  "name": "@gongt/dsh-systemd-service",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,7 +8,7 @@
     ".": "./index.js",
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.png"
+    "./icon": "./icon.svg"
   },
   "files": [
     "index.js",
@@ -17,7 +17,7 @@
     "cordis.patch.yml",
     "locale/*.json",
     "docs",
-    "icon.png",
+    "icon.svg",
     "README.md",
     "DETAILS.md",
     "README.zh.md"
