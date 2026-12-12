@@ -17,53 +17,41 @@ window.__ModuleLoader__.load({
     const en = {
       nav: 'Systemd service',
       title: 'Systemd service',
-      intro: 'Runs this dsh web as a socket-activated systemd service. Readiness, status and the idle stop travel through systemd-notify; no libsystemd library is loaded.',
+      intro: 'Runs this dsh web as a systemd service and manages it here.',
       loading: 'Reading the service state…',
       refresh: 'Refresh',
       statusTitle: 'Current state',
       modeLabel: 'Running as',
       modeService: 'systemd service',
       modeNotService: 'not the service',
-      modeServiceHint: 'This process was started by systemd',
-      modeNotServiceHint: 'Installing and controlling the units still works from here; only this session is not the unit itself.',
-      modeProcess: 'Process',
-      socketLabel: 'Socket unit',
-      serviceLabel: 'Service unit',
-      installedLabel: 'Installed files',
-      installedYes: 'installed',
+      serviceLabel: 'Service',
+      socketLabel: 'Socket',
+      installedLabel: 'Location',
       installedNo: 'not installed',
       installedPartial: 'incomplete',
       idleLabel: 'Idle exit',
       idleEnabled: 'enabled',
       idleDisabled: 'disabled',
-      idleQuiet: 'no client and no work for {idle}s of {timeout}s',
-      idlePausedClient: 'paused: a browser client is connected',
-      idlePausedWork: 'paused: Agent work is running',
-      idleNotService: 'inactive outside the service',
-      idleStopsIn: 'stops in {left}s',
-      clientsLabel: 'Browser clients',
-      clientsYes: 'connected',
-      clientsNo: 'none',
-      workLabel: 'Agent work',
-      workBusy: 'running',
-      workIdle: 'idle',
-      relayLabel: 'Socket relay',
-      relayActive: 'port {public} forwarded to {target}',
-      relayDirect: 'serving the public port directly',
-      urlLabel: 'URL',
+      idleNotService: '—',
+      loadLabel: 'Load',
+      loadClientOn: 'client connected',
+      loadClientOff: 'no client',
+      loadWorkOn: 'agent running',
+      loadWorkOff: 'idle',
+      urlLabel: 'Address',
       settingsTitle: 'Install settings',
       scopeLabel: 'Scope',
       scopeSystem: 'System',
       scopeUser: 'User',
-      scopeSystemHint: 'System units need root and serve the whole machine: /usr/local/lib/systemd/system.',
-      scopeUserHint: 'User units serve this account only: /usr/local/lib/systemd/user.',
+      scopeSystemHint: 'Whole machine, needs root: /usr/local/lib/systemd/system',
+      scopeUserHint: 'This account only: /usr/local/lib/systemd/user',
       hostLabel: 'Bind address',
       hostHint: 'One concrete local address; dsh web rejects wildcard binds.',
       portLabel: 'Port',
       trustedLabel: 'Trusted hosts',
-      trustedHint: 'One authority per line, for example app.example or app.example:8443. Needed when a proxy fronts the UI under another host name.',
+      trustedHint: 'One authority per line, e.g. app.example:8443.',
       autoExitLabel: 'Stop when idle',
-      autoExitHint: 'Leave the service once no browser client and no Agent work remain. The socket stays enabled, so the next request starts it again.',
+      autoExitHint: 'No client and no Agent work: stop and wait for the next request.',
       idleTimeoutLabel: 'Idle timeout (seconds)',
       workdirLabel: 'Working directory',
       workdirHint: 'Absolute path the service starts in.',
@@ -84,7 +72,7 @@ window.__ModuleLoader__.load({
       disable: 'Disable',
       busy: 'Working…',
       waitingRestart: 'Waiting for the service to come back…',
-      startHint: 'Starting the socket also opens one connection, so systemd activates the service right away instead of waiting for a browser request.',
+      startHint: 'Starting the socket activates the service immediately.',
       selfWarning: 'This dsh is the running service: stopping, restarting or removing it ends this connection.',
       armSelf: 'Click again to continue',
       noUnits: 'Install the service first. The controls stay disabled until the units exist.',
@@ -92,11 +80,11 @@ window.__ModuleLoader__.load({
       saved: 'Settings saved. Reinstall to apply them to the units.',
       installed: 'Service installed.',
       uninstalled: 'Service removed.',
-      nextStep: 'Next: start the socket, then open {url}.',
+      nextStep: 'Start the socket, then open {url}.',
       loadFailed: 'Could not read the service state.',
       actionFailed: 'The action failed.',
       unsupported: 'systemd is not available on this host.',
-      unsupportedHint: 'This page installs systemd units and needs Linux with a running systemd. Everything above still describes the last installation.',
+      unsupportedHint: 'Requires Linux with systemd.',
       filesTitle: 'Installed files',
       roleService: 'service',
       roleSocket: 'socket',
@@ -107,12 +95,10 @@ window.__ModuleLoader__.load({
       idleError: 'Enter at least 30 seconds.',
       hostError: 'Enter a bind address.',
       workdirError: 'Enter an absolute path.',
-      reloadHint: 'Reinstall after changing these values so the units and the environment file pick them up.',
-      envHint: 'Settings reach the service through EnvironmentFile=; the launcher turns them into dsh web flags.',
+      reloadHint: 'Reinstall to apply changed values.',
       stateActive: 'active',
       stateInactive: 'inactive',
       stateFailed: 'failed',
-      stateUnknown: 'unknown',
       stateEnabled: 'enabled',
       stateDisabled: 'disabled',
       stateStatic: 'static',
@@ -129,53 +115,41 @@ window.__ModuleLoader__.load({
     const zh = {
       nav: 'Systemd 服务',
       title: 'Systemd 服务',
-      intro: '把当前 dsh web 运行在 socket 激活的 systemd 服务中。就绪通知、状态与空闲退出都通过 systemd-notify 命令完成，不加载 libsystemd 库。',
+      intro: '把当前 dsh web 交给 systemd 运行，并在这里管理它。',
       loading: '正在读取服务状态…',
       refresh: '刷新',
       statusTitle: '当前状态',
       modeLabel: '运行方式',
       modeService: 'systemd 服务',
       modeNotService: '非服务模式',
-      modeServiceHint: '本进程由 systemd 启动',
-      modeNotServiceHint: '在这里依然可以安装与控制这些 unit；这只是说明当前会话本身不是该 unit。',
-      modeProcess: '进程',
-      socketLabel: '套接字单元',
-      serviceLabel: '服务单元',
-      installedLabel: '已安装文件',
-      installedYes: '已安装',
+      serviceLabel: '服务',
+      socketLabel: '套接字',
+      installedLabel: '位置',
       installedNo: '未安装',
       installedPartial: '不完整',
       idleLabel: '空闲退出',
       idleEnabled: '已启用',
       idleDisabled: '已禁用',
-      idleQuiet: '无客户端且无工作，已空闲 {idle}s / {timeout}s',
-      idlePausedClient: '已暂停：有浏览器客户端连接',
-      idlePausedWork: '已暂停：Agent 正在工作',
-      idleNotService: '非服务模式下不生效',
-      idleStopsIn: '{left}s 后退出',
-      clientsLabel: '浏览器客户端',
-      clientsYes: '已连接',
-      clientsNo: '无',
-      workLabel: 'Agent 工作',
-      workBusy: '运行中',
-      workIdle: '空闲',
-      relayLabel: '套接字转发',
-      relayActive: '端口 {public} 转发到 {target}',
-      relayDirect: '直接监听公网端口',
-      urlLabel: '访问地址',
+      idleNotService: '—',
+      loadLabel: '负载',
+      loadClientOn: '有客户端',
+      loadClientOff: '无客户端',
+      loadWorkOn: 'Agent 运行中',
+      loadWorkOff: '空闲',
+      urlLabel: '地址',
       settingsTitle: '安装设置',
       scopeLabel: '作用域',
       scopeSystem: '系统',
       scopeUser: '用户',
-      scopeSystemHint: '系统级 unit 需要 root，并对整机生效：/usr/local/lib/systemd/system。',
-      scopeUserHint: '用户级 unit 只对当前账号生效：/usr/local/lib/systemd/user。',
+      scopeSystemHint: '整机生效，需要 root：/usr/local/lib/systemd/system',
+      scopeUserHint: '仅当前账号：/usr/local/lib/systemd/user',
       hostLabel: '监听地址',
       hostHint: '必须是本机某个具体地址；dsh web 拒绝通配地址。',
       portLabel: '端口',
       trustedLabel: '受信任主机',
-      trustedHint: '每行一个 authority，例如 app.example 或 app.example:8443。经由代理以其他域名访问时需要。',
+      trustedHint: '每行一个 authority，例如 app.example:8443。',
       autoExitLabel: '空闲时退出',
-      autoExitHint: '当既没有浏览器客户端、也没有 Agent 工作时退出服务。socket 保持启用，下一次请求会重新启动它。',
+      autoExitHint: '无客户端且无 Agent 工作时退出，等待下一次请求。',
       idleTimeoutLabel: '空闲超时（秒）',
       workdirLabel: '工作目录',
       workdirHint: '服务启动时所在的绝对路径。',
@@ -196,7 +170,7 @@ window.__ModuleLoader__.load({
       disable: '禁用',
       busy: '处理中…',
       waitingRestart: '正在等待服务重新启动…',
-      startHint: '启动套接字时会自动发起一次连接，systemd 因此立即拉起服务，无需等到浏览器请求。',
+      startHint: '启动套接字会立即拉起服务。',
       selfWarning: '当前 dsh 正是运行中的服务：停止、重启或卸载会中断本连接。',
       armSelf: '再次点击以继续',
       noUnits: '请先安装服务。unit 存在之前控制按钮保持禁用。',
@@ -204,11 +178,11 @@ window.__ModuleLoader__.load({
       saved: '设置已保存。重新安装后才会写入 unit。',
       installed: '服务已安装。',
       uninstalled: '服务已移除。',
-      nextStep: '下一步：启动套接字，然后打开 {url}。',
+      nextStep: '启动套接字后打开 {url}。',
       loadFailed: '无法读取服务状态。',
       actionFailed: '操作失败。',
       unsupported: '当前主机上没有 systemd。',
-      unsupportedHint: '本页面用于安装 systemd unit，需要 Linux 与运行中的 systemd。上面的信息仍描述上一次安装。',
+      unsupportedHint: '需要 Linux 与 systemd。',
       filesTitle: '已安装文件',
       roleService: '服务单元',
       roleSocket: '套接字单元',
@@ -219,12 +193,10 @@ window.__ModuleLoader__.load({
       idleError: '至少 30 秒。',
       hostError: '请输入监听地址。',
       workdirError: '请输入绝对路径。',
-      reloadHint: '修改这些值后需要重新安装，unit 与环境文件才会更新。',
-      envHint: '这些设置通过 EnvironmentFile= 传给服务，再由启动脚本转换成 dsh web 的参数。',
+      reloadHint: '修改后需重新安装才会生效。',
       stateActive: '运行中',
       stateInactive: '未运行',
       stateFailed: '失败',
-      stateUnknown: '未知',
       stateEnabled: '已启用',
       stateDisabled: '已禁用',
       stateStatic: '静态',
@@ -239,25 +211,25 @@ window.__ModuleLoader__.load({
     }
 
     const CSS = `
-.dsd-page { display: flex; flex-direction: column; gap: 28px; width: 100%; min-width: 0; padding: 8px 0; color: var(--dsw-alias-label-primary); }
+.dsd-page { display: flex; flex-direction: column; gap: 20px; width: 100%; min-width: 0; padding: 8px 0; color: var(--dsw-alias-label-primary); }
 .dsd-head { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .dsd-title { margin: 0; font-size: 18px; line-height: 28px; font-weight: 500; }
 .dsd-intro { margin: 0; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary); }
-.dsd-card { min-width: 0; padding: 14px 16px; border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 12px; background: var(--dsw-alias-bg-layer-1); }
-.dsd-cardHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.dsd-card { min-width: 0; padding: 12px 14px; border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 12px; background: var(--dsw-alias-bg-layer-1); }
+.dsd-cardHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 2px; }
 .dsd-cardTitle { margin: 0; font-size: 13px; line-height: 22px; font-weight: 500; }
 .dsd-cardHint { margin: 2px 0 6px; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-secondary); }
-.dsd-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 0.5px solid var(--dsw-alias-border-l2); font-size: 13px; line-height: 20px; }
+.dsd-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 0.5px solid var(--dsw-alias-border-l1); font-size: 13px; line-height: 20px; }
 .dsd-row:last-child { border-bottom: none; }
 .dsd-name { color: var(--dsw-alias-label-secondary); flex: none; }
-.dsd-value { min-width: 0; text-align: right; overflow-wrap: anywhere; }
+.dsd-value { min-width: 0; text-align: right; white-space: nowrap; }
+.dsd-clip { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
 .dsd-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
 .dsd-chip { display: inline-flex; align-items: center; padding: 0 8px; border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 999px; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-primary); white-space: nowrap; }
 .dsd-chip[data-tone="ok"] { border-color: var(--dsw-alias-state-success-primary); }
 .dsd-chip[data-tone="warn"] { border-color: var(--dsw-alias-state-warn-primary); }
 .dsd-chip[data-tone="bad"] { border-color: var(--dsw-alias-state-error-primary); }
 .dsd-chip[data-tone="idle"] { border-color: var(--dsw-alias-state-idle-primary); }
-.dsd-note { display: block; margin-top: 3px; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-secondary); }
 .dsd-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 16px; margin-top: 10px; }
 .dsd-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .dsd-fieldFull { grid-column: 1 / -1; }
@@ -295,14 +267,19 @@ window.__ModuleLoader__.load({
 @media (max-width: 560px) {
   .dsd-grid { grid-template-columns: minmax(0, 1fr); }
   .dsd-row { flex-direction: column; align-items: flex-start; gap: 2px; }
-  .dsd-value { text-align: left; }
+  .dsd-value { text-align: left; width: 100%; }
+  .dsd-clip { max-width: 100%; }
   .dsd-group .dsd-actions { gap: 6px; }
 }
 `
 
     /** One styled chip. */
-    function Chip(text, tone) {
-      return h('span', { className: 'dsd-chip', 'data-tone': tone ?? 'none' }, text)
+    function Chip(text, tone, title) {
+      return h('span', {
+        className: 'dsd-chip',
+        'data-tone': tone ?? 'none',
+        ...(title === undefined || title === '' ? {} : { title: String(title) }),
+      }, text)
     }
 
     function stateLabel(t, state) {
@@ -518,7 +495,6 @@ window.__ModuleLoader__.load({
           h('div', { className: 'dsd-actions' }, h('button', { className: 'dsd-btn', type: 'button', onClick: () => { void refresh(false) } }, t('refresh'))))
       }
 
-      const process = status.process
       const applied = status.applied ?? status.options
       const install = status.install ?? {}
       const idle = status.idle ?? {}
@@ -527,11 +503,6 @@ window.__ModuleLoader__.load({
       const socket = status.socket ?? {}
       const service = status.service ?? {}
       const socketActive = socket.activeState === 'active'
-      const idleCopy = idle.hasClient
-        ? t('idlePausedClient')
-        : idle.busy
-          ? t('idlePausedWork')
-          : `${t('idleQuiet', { idle: idle.idleSeconds, timeout: idle.timeoutSeconds })} · ${t('idleStopsIn', { left: idle.exitIn })}`
 
       const cards = []
 
@@ -539,6 +510,7 @@ window.__ModuleLoader__.load({
       const statusRow = (name, value) => h('div', { className: 'dsd-row', key: name },
         h('span', { className: 'dsd-name' }, name),
         h('span', { className: 'dsd-value' }, value))
+      const clipped = (text) => h('span', { className: 'dsd-mono dsd-clip', title: String(text) }, String(text))
 
       cards.push(h('section', { className: 'dsd-card', key: 'status' },
         h('div', { className: 'dsd-cardHead' },
@@ -547,43 +519,28 @@ window.__ModuleLoader__.load({
             className: 'dsd-btn', type: 'button', disabled: running,
             onClick: () => { void refresh(false) },
           }, t('refresh'))),
-        statusRow(t('modeLabel'), h('span', null,
-          Chip(isService ? t('modeService') : t('modeNotService'), isService ? 'ok' : 'idle'),
-          h('span', { className: 'dsd-note' }, isService ? t('modeServiceHint') : t('modeNotServiceHint')))),
-        statusRow(t('modeProcess'), h('span', { className: 'dsd-mono' }, [
-          `pid ${format(process.pid)}`,
-          process.cgroupUnit === null ? null : process.cgroupUnit,
-          process.invocationId === null ? null : `invocation ${String(process.invocationId).slice(0, 8)}`,
-        ].filter(Boolean).join(' · '))),
+        statusRow(t('modeLabel'), Chip(isService ? t('modeService') : t('modeNotService'), isService ? 'ok' : 'idle')),
+        statusRow(t('serviceLabel'), h('span', null,
+          Chip(stateLabel(t, service.activeState), unitTone(service.activeState), service.error),
+          service.mainPid ? h('span', { className: 'dsd-mono' }, ` pid ${service.mainPid}`) : null)),
         statusRow(t('socketLabel'), h('span', null,
-          Chip(stateLabel(t, socket.activeState), unitTone(socket.activeState)),
+          Chip(stateLabel(t, socket.activeState), unitTone(socket.activeState), socket.error),
           ' ',
           Chip(stateLabel(t, socket.unitFileState), unitTone(socket.unitFileState)),
-          h('span', { className: 'dsd-mono dsd-note' }, `${t('portLabel')} ${format(applied.port)}`),
-          socket.error ? h('span', { className: 'dsd-note' }, socket.error) : null)),
-        statusRow(t('serviceLabel'), h('span', null,
-          Chip(stateLabel(t, service.activeState), unitTone(service.activeState)),
-          ' ',
-          Chip(stateLabel(t, service.unitFileState), unitTone(service.unitFileState)),
-          service.mainPid ? h('span', { className: 'dsd-mono dsd-note' }, `pid ${service.mainPid}`) : null,
-          service.error ? h('span', { className: 'dsd-note' }, service.error) : null)),
-        statusRow(t('installedLabel'), h('span', null,
-          Chip(installed ? t('installedYes') : partial ? t('installedPartial') : t('installedNo'), installed ? 'ok' : partial ? 'warn' : 'idle'),
-          h('span', { className: 'dsd-mono dsd-note' }, format(install.dir)),
-          !installed && Array.isArray(install.missing) && install.missing.length > 0
-            ? h('span', { className: 'dsd-note' }, install.missing.map(role => t(`role${role[0].toUpperCase()}${role.slice(1)}`)).join(', '))
-            : null)),
-        statusRow(t('urlLabel'), h('span', { className: 'dsd-mono' }, format(status.publicUrl))),
-        statusRow(t('relayLabel'), process.relay
-          ? t('relayActive', { public: process.relay.publicPort, target: process.relay.targetPort })
-          : t('relayDirect')),
+          h('span', { className: 'dsd-mono' }, ` :${format(applied.port)}`))),
+        statusRow(t('urlLabel'), clipped(status.publicUrl)),
+        statusRow(t('installedLabel'), installed
+          ? clipped(install.dir)
+          : Chip(partial ? t('installedPartial') : t('installedNo'), partial ? 'warn' : 'idle')),
         statusRow(t('idleLabel'), isService
           ? h('span', null,
               Chip(idle.autoExit ? t('idleEnabled') : t('idleDisabled'), idle.autoExit ? 'ok' : 'idle'),
-              h('span', { className: 'dsd-note' }, idleCopy))
-          : h('span', { className: 'dsd-note' }, t('idleNotService'))),
-        statusRow(t('clientsLabel'), Chip(idle.hasClient ? t('clientsYes') : t('clientsNo'), idle.hasClient ? 'ok' : 'idle')),
-        statusRow(t('workLabel'), Chip(idle.busy ? t('workBusy') : t('workIdle'), idle.busy ? 'warn' : 'idle')),
+              !idle.hasClient && !idle.busy ? h('span', { className: 'dsd-mono' }, ` ${format(idle.exitIn)}s`) : null)
+          : h('span', { className: 'dsd-hint' }, t('idleNotService'))),
+        statusRow(t('loadLabel'), h('span', null,
+          Chip(idle.hasClient ? t('loadClientOn') : t('loadClientOff'), idle.hasClient ? 'ok' : 'idle'),
+          ' ',
+          Chip(idle.busy ? t('loadWorkOn') : t('loadWorkOff'), idle.busy ? 'warn' : 'idle'))),
       ))
 
       // ---- messages -----------------------------------------------------
@@ -744,9 +701,7 @@ window.__ModuleLoader__.load({
           h('div', { className: 'dsd-actions' },
             controlButton('service', 'start', t('start')),
             controlButton('service', 'stop', t('stop')),
-            controlButton('service', 'restart', t('restart')),
-            controlButton('service', 'enable', t('enable')),
-            controlButton('service', 'disable', t('disable')))),
+            controlButton('service', 'restart', t('restart')))),
         isService ? h('p', { className: 'dsd-hint' }, t('selfWarning')) : null,
       ))
 
@@ -757,8 +712,7 @@ window.__ModuleLoader__.load({
           h('ul', { className: 'dsd-files' }, install.files.map(file =>
             h('li', { key: file.path },
               h('span', null, `${file.exists ? '✓' : '✗'} ${t(`role${file.role[0].toUpperCase()}${file.role.slice(1)}`)}: `),
-              h('span', { className: 'dsd-mono' }, file.path)))),
-          h('p', { className: 'dsd-hint' }, t('envHint'))))
+              h('span', { className: 'dsd-mono' }, file.path))))))
       }
 
       // ---- log -----------------------------------------------------------
