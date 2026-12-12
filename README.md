@@ -27,8 +27,11 @@ Started without the socket, the launcher binds the public port directly.
 
 ## Settings
 
-Settings are remembered in `$DSH_HOME/data/systemd-service/options.json` and
-delivered to the service through `dsh-web.env`:
+**Save settings** remembers values in
+`$DSH_HOME/data/systemd-service/options.json`; **Install service** applies them
+to the units and the environment file. The status card always shows what the
+installed units carry, so the page says when saved settings still wait for a
+reinstall. The values are:
 
 - **Scope** — system or user units.
 - **Bind address** and **port** — the address the socket listens on and the
@@ -40,13 +43,20 @@ delivered to the service through `dsh-web.env`:
   it on the next request.
 - **Working directory** — `WorkingDirectory=` of the service.
 
+They reach the service as `DSH_SYSTEMD_*` entries in `dsh-web.env`
+(`SCOPE`, `PORT`, `HOST`, `PUBLIC_URL`, `TRUSTED_HOSTS`, `SOCKET`, `AUTO_EXIT`,
+`IDLE_TIMEOUT`, `WORKDIR`, `PROFILE`, `ENTRY`, `NODE`) beside `DSH_HOME`,
+`NODE_PATH`, `PATH` and `HOME`.
+
 ## Controls
 
 The page reports whether the current process is the service, whether the socket
-is enabled, active, and which port it listens on, and offers start, stop,
-restart, enable and disable for both units. Starting the socket also opens one
+is enabled and active, which port it listens on and which URL it serves, and
+offers start, stop, restart, enable and disable for both units. Starting the socket also opens one
 connection to it, so systemd activates the service immediately instead of
-waiting for the first real browser request.
+waiting for the first real browser request. Stopping or restarting while this
+process *is* the service asks for a second click and then waits for the service
+to answer again.
 
 ## Requirements and limitations
 
