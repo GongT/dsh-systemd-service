@@ -45,9 +45,17 @@ window.__ModuleLoader__.load({
       scopeUser: 'User',
       scopeSystemHint: 'Whole machine, needs root: /usr/local/lib/systemd/system',
       scopeUserHint: 'This account only: /usr/local/lib/systemd/user',
-      hostLabel: 'Bind address',
-      hostHint: 'One concrete local address; dsh web rejects wildcard binds.',
-      portLabel: 'Port',
+      listenLabel: 'Listen on',
+      listenHint: 'host:port, or an absolute path for a unix socket. Several entries are allowed.',
+      listenAdd: 'Add address',
+      listenRemove: 'Remove',
+      listenError: 'Use host:port or an absolute unix socket path.',
+      internalPortLabel: 'dsh port',
+      internalPortHint: 'Loopback port dsh web binds; the proxy forwards into it.',
+      internalPortError: 'Enter a port from 1 to 65535.',
+      internalPortConflict: 'Must differ from every listen port.',
+      proxyLabel: 'Proxy',
+      appliedListenLabel: 'Listening',
       trustedLabel: 'Trusted hosts',
       trustedHint: 'One authority per line, e.g. app.example:8443.',
       autoExitLabel: 'Stop when idle',
@@ -87,13 +95,12 @@ window.__ModuleLoader__.load({
       unsupportedHint: 'Requires Linux with systemd.',
       filesTitle: 'Installed files',
       roleService: 'service',
+      roleProxy: 'proxy',
       roleSocket: 'socket',
       roleEnvironment: 'environment',
       roleLauncher: 'launcher',
       pendingHint: 'Saved settings differ from the installed units. Reinstall to apply them.',
-      portError: 'Enter a whole number between 1 and 65535.',
       idleError: 'Enter at least 30 seconds.',
-      hostError: 'Enter a bind address.',
       workdirError: 'Enter an absolute path.',
       reloadHint: 'Reinstall to apply changed values.',
       stateActive: 'active',
@@ -143,9 +150,17 @@ window.__ModuleLoader__.load({
       scopeUser: '用户',
       scopeSystemHint: '整机生效，需要 root：/usr/local/lib/systemd/system',
       scopeUserHint: '仅当前账号：/usr/local/lib/systemd/user',
-      hostLabel: '监听地址',
-      hostHint: '必须是本机某个具体地址；dsh web 拒绝通配地址。',
-      portLabel: '端口',
+      listenLabel: '监听地址',
+      listenHint: 'host:port，或 unix socket 的绝对路径；可添加多条。',
+      listenAdd: '添加地址',
+      listenRemove: '移除',
+      listenError: '请填 host:port 或 unix socket 绝对路径。',
+      internalPortLabel: 'dsh 端口',
+      internalPortHint: 'dsh web 绑定的本地端口，由代理转发到此。',
+      internalPortError: '请填 1–65535。',
+      internalPortConflict: '不能与任何监听端口相同。',
+      proxyLabel: '代理',
+      appliedListenLabel: '监听',
       trustedLabel: '受信任主机',
       trustedHint: '每行一个 authority，例如 app.example:8443。',
       autoExitLabel: '空闲时退出',
@@ -185,13 +200,12 @@ window.__ModuleLoader__.load({
       unsupportedHint: '需要 Linux 与 systemd。',
       filesTitle: '已安装文件',
       roleService: '服务单元',
+      roleProxy: '代理单元',
       roleSocket: '套接字单元',
       roleEnvironment: '环境文件',
       roleLauncher: '启动脚本',
       pendingHint: '已保存的设置与已安装的 unit 不一致，重新安装后才会生效。',
-      portError: '请输入 1 到 65535 之间的整数。',
       idleError: '至少 30 秒。',
-      hostError: '请输入监听地址。',
       workdirError: '请输入绝对路径。',
       reloadHint: '修改后需重新安装才会生效。',
       stateActive: '运行中',
@@ -247,6 +261,11 @@ window.__ModuleLoader__.load({
 .dsd-btn:disabled { opacity: 0.55; cursor: default; }
 .dsd-btn[data-tone="primary"] { color: var(--dsw-alias-brand-primary); border-color: var(--dsw-alias-brand-primary); }
 .dsd-btn[data-tone="danger"] { color: var(--dsw-alias-state-error-primary); border-color: var(--dsw-alias-state-error-primary); }
+.dsd-listen { display: flex; flex-direction: column; gap: 6px; }
+.dsd-listen-row { display: flex; align-items: center; gap: 6px; }
+.dsd-listen-row .dsd-input { flex: 1; min-width: 0; }
+.dsd-listen-row .dsd-btn { flex: none; padding: 3px 9px; }
+.dsd-listen-add { align-self: flex-start; margin-top: 2px; }
 .dsd-switchRow { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 10px 0 2px; }
 .dsd-switch { flex: none; position: relative; width: 36px; height: 20px; padding: 0; border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 999px; background: var(--dsw-alias-border-l2); cursor: pointer; }
 .dsd-switch[data-on="true"] { background: var(--dsw-alias-brand-primary); border-color: var(--dsw-alias-brand-primary); }
@@ -325,6 +344,21 @@ window.__ModuleLoader__.load({
       return detail === '' || detail === head ? head : `${head}\n${detail}`
     }
 
+    /** Whether one listen entry is `host:port` or an absolute unix socket path. */
+    function validEndpoint(value) {
+      const entry = String(value ?? '').trim()
+      if (entry === '') return false
+      if (entry.includes('/')) return entry.startsWith('/') && !/\s/.test(entry)
+      if (/^\d{1,5}$/.test(entry)) {
+        const port = Number(entry)
+        return port >= 1 && port <= 65535
+      }
+      const match = /^(\[[0-9a-fA-F:.]+\]|[^\s:[\]/]+):(\d{1,5})$/.exec(entry)
+      if (match === null) return false
+      const port = Number(match[2])
+      return port >= 1 && port <= 65535
+    }
+
     function format(value) {
       return value === null || value === undefined || value === '' ? '—' : String(value)
     }
@@ -349,8 +383,8 @@ window.__ModuleLoader__.load({
         if (dirtyRef.current) return
         setDraft({
           scope: status.options.scope,
-          host: status.options.host,
-          port: String(status.options.port),
+          listen: [...status.options.listen],
+          internalPort: String(status.options.internalPort),
           trustedHosts: status.options.trustedHosts.join('\n'),
           autoExit: status.options.autoExit,
           idleTimeoutSeconds: String(status.options.idleTimeoutSeconds),
@@ -388,8 +422,8 @@ window.__ModuleLoader__.load({
 
       const draft = draftState ?? (status === null ? null : {
         scope: status.options.scope,
-        host: status.options.host,
-        port: String(status.options.port),
+        listen: [...status.options.listen],
+        internalPort: String(status.options.internalPort),
         trustedHosts: status.options.trustedHosts.join('\n'),
         autoExit: status.options.autoExit,
         idleTimeoutSeconds: String(status.options.idleTimeoutSeconds),
@@ -398,19 +432,24 @@ window.__ModuleLoader__.load({
 
       const errors = {}
       if (draft !== null) {
-        const port = Number(String(draft.port).trim())
-        if (!/^\d+$/.test(String(draft.port).trim()) || port < 1 || port > 65535) errors.port = t('portError')
+        const endpoints = draft.listen.map(entry => String(entry).trim()).filter(entry => entry !== '')
+        if (endpoints.length === 0 || !endpoints.every(validEndpoint)) errors.listen = t('listenError')
+        const internal = String(draft.internalPort).trim()
+        const internalPort = Number(internal)
+        const clash = endpoints.some(entry => !entry.includes('/')
+          && Number(entry.slice(entry.lastIndexOf(':') + 1)) === internalPort)
+        if (!/^\d+$/.test(internal) || internalPort < 1 || internalPort > 65535) errors.internalPort = t('internalPortError')
+        else if (clash) errors.internalPort = t('internalPortConflict')
         const idle = Number(String(draft.idleTimeoutSeconds).trim())
         if (!/^\d+$/.test(String(draft.idleTimeoutSeconds).trim()) || idle < 30 || idle > 86400) errors.idle = t('idleError')
-        if (draft.host.trim() === '') errors.host = t('hostError')
         if (!draft.workdir.trim().startsWith('/')) errors.workdir = t('workdirError')
       }
       const invalid = Object.keys(errors).length > 0
 
       const payload = () => ({
         scope: draft.scope,
-        host: draft.host.trim(),
-        port: Number(draft.port),
+        listen: draft.listen.map(entry => String(entry).trim()).filter(entry => entry !== ''),
+        internalPort: Number(draft.internalPort),
         trustedHosts: draft.trustedHosts.split('\n').map(line => line.trim()).filter(Boolean),
         autoExit: draft.autoExit,
         idleTimeoutSeconds: Number(draft.idleTimeoutSeconds),
@@ -478,6 +517,11 @@ window.__ModuleLoader__.load({
         setDirty(true)
         setDraft(current => ({ ...(current ?? draft), ...patch }))
       }
+      const setListen = (index, value) => edit({
+        listen: draft.listen.map((entry, at) => (at === index ? value : entry)),
+      })
+      const addListen = () => edit({ listen: [...draft.listen, ''] })
+      const removeListen = (index) => edit({ listen: draft.listen.filter((_, at) => at !== index) })
 
       const running = state.busy !== ''
 
@@ -501,6 +545,7 @@ window.__ModuleLoader__.load({
       const installed = install.installed === true
       const partial = install.partial === true
       const socket = status.socket ?? {}
+      const proxy = status.proxy ?? {}
       const service = status.service ?? {}
       const socketActive = socket.activeState === 'active'
 
@@ -523,12 +568,16 @@ window.__ModuleLoader__.load({
         statusRow(t('serviceLabel'), h('span', null,
           Chip(stateLabel(t, service.activeState), unitTone(service.activeState), service.error),
           service.mainPid ? h('span', { className: 'dsd-mono' }, ` pid ${service.mainPid}`) : null)),
+        statusRow(t('proxyLabel'), h('span', null,
+          Chip(stateLabel(t, proxy.activeState), unitTone(proxy.activeState), proxy.error),
+          proxy.mainPid ? h('span', { className: 'dsd-mono' }, ` pid ${proxy.mainPid}`) : null)),
         statusRow(t('socketLabel'), h('span', null,
           Chip(stateLabel(t, socket.activeState), unitTone(socket.activeState), socket.error),
           ' ',
-          Chip(stateLabel(t, socket.unitFileState), unitTone(socket.unitFileState)),
-          h('span', { className: 'dsd-mono' }, ` :${format(applied.port)}`))),
-        statusRow(t('urlLabel'), clipped(status.publicUrl)),
+          Chip(stateLabel(t, socket.unitFileState), unitTone(socket.unitFileState)))),
+        statusRow(t('appliedListenLabel'), h('span', { className: 'dsd-mono dsd-clip', title: applied.listen.join('\n') },
+          applied.listen.join('  ·  '))),
+        statusRow(t('urlLabel'), status.publicUrl === '' ? '—' : clipped(status.publicUrl)),
         statusRow(t('installedLabel'), installed
           ? clipped(install.dir)
           : Chip(partial ? t('installedPartial') : t('installedNo'), partial ? 'warn' : 'idle')),
@@ -576,6 +625,31 @@ window.__ModuleLoader__.load({
       cards.push(h('section', { className: 'dsd-card', key: 'settings' },
         h('h3', { className: 'dsd-cardTitle' }, t('settingsTitle')),
         h('div', { className: 'dsd-grid' },
+          h('div', { className: 'dsd-field dsd-fieldFull', key: 'listen' },
+            h('span', { className: 'dsd-fieldLabel', id: 'dsd-listen-label' }, t('listenLabel')),
+            h('div', {
+              className: 'dsd-listen', role: 'group',
+              'aria-labelledby': 'dsd-listen-label', 'aria-describedby': 'dsd-listen-hint',
+            },
+              draft.listen.map((entry, index) => h('div', { className: 'dsd-listen-row', key: `listen-${index}` },
+                h('input', {
+                  className: 'dsd-input', type: 'text', value: entry, spellCheck: false, disabled: running,
+                  'aria-label': `${t('listenLabel')} ${index + 1}`,
+                  'aria-invalid': errors.listen ? 'true' : 'false',
+                  onChange: event => setListen(index, event.target.value),
+                }),
+                h('button', {
+                  className: 'dsd-btn', type: 'button',
+                  disabled: running || draft.listen.length <= 1,
+                  title: t('listenRemove'), 'aria-label': `${t('listenRemove')} ${index + 1}`,
+                  onClick: () => removeListen(index),
+                }, '✕'))),
+              h('button', {
+                className: 'dsd-btn dsd-listen-add', type: 'button', disabled: running,
+                onClick: addListen,
+              }, `+ ${t('listenAdd')}`)),
+            errors.listen ? h('span', { className: 'dsd-error', role: 'alert' }, errors.listen) : null,
+            h('span', { className: 'dsd-hint', id: 'dsd-listen-hint' }, t('listenHint'))),
           field('scope', t('scopeLabel'), (id, hintId) => h('select', {
             className: 'dsd-input', id, value: draft.scope, disabled: running,
             'aria-describedby': hintId,
@@ -583,24 +657,14 @@ window.__ModuleLoader__.load({
           },
             h('option', { value: 'system' }, t('scopeSystem')),
             h('option', { value: 'user' }, t('scopeUser'))),
-            draft.scope === 'user' ? t('scopeUserHint') : t('scopeSystemHint'), { full: true }),
-          field('host', t('hostLabel'), (id, hintId, errorId) => h('input', {
-            className: 'dsd-input', id, type: 'text', value: draft.host, spellCheck: false, disabled: running,
-            'aria-describedby': errors.host ? `${hintId} ${errorId}` : hintId,
-            'aria-invalid': errors.host ? 'true' : 'false',
-            onChange: event => edit({ host: event.target.value }),
-          }), t('hostHint'), { error: errors.host }),
-          field('port', t('portLabel'), (id, hintId, errorId) => h('input', {
-            className: 'dsd-input', id, type: 'number', min: 1, max: 65535, value: draft.port, disabled: running,
-            'aria-describedby': errors.port ? errorId : undefined,
-            'aria-invalid': errors.port ? 'true' : 'false',
-            onChange: event => edit({ port: event.target.value }),
-          }), null, { error: errors.port }),
-          field('trusted', t('trustedLabel'), (id, hintId) => h('textarea', {
-            className: 'dsd-textarea', id, value: draft.trustedHosts, spellCheck: false, rows: 3, disabled: running,
-            'aria-describedby': hintId,
-            onChange: event => edit({ trustedHosts: event.target.value }),
-          }), t('trustedHint'), { full: true }),
+            draft.scope === 'user' ? t('scopeUserHint') : t('scopeSystemHint')),
+          field('internalPort', t('internalPortLabel'), (id, hintId, errorId) => h('input', {
+            className: 'dsd-input', id, type: 'number', min: 1, max: 65535, value: draft.internalPort,
+            disabled: running,
+            'aria-describedby': errors.internalPort ? `${hintId} ${errorId}` : hintId,
+            'aria-invalid': errors.internalPort ? 'true' : 'false',
+            onChange: event => edit({ internalPort: event.target.value }),
+          }), t('internalPortHint'), { error: errors.internalPort }),
           field('idle', t('idleTimeoutLabel'), (id, hintId, errorId) => h('input', {
             className: 'dsd-input', id, type: 'number', min: 30, max: 86400, value: draft.idleTimeoutSeconds,
             disabled: running || !draft.autoExit,
@@ -613,7 +677,12 @@ window.__ModuleLoader__.load({
             'aria-describedby': errors.workdir ? `${hintId} ${errorId}` : hintId,
             'aria-invalid': errors.workdir ? 'true' : 'false',
             onChange: event => edit({ workdir: event.target.value }),
-          }), t('workdirHint'), { error: errors.workdir })),
+          }), t('workdirHint'), { error: errors.workdir }),
+          field('trusted', t('trustedLabel'), (id, hintId) => h('textarea', {
+            className: 'dsd-textarea', id, value: draft.trustedHosts, spellCheck: false, rows: 3, disabled: running,
+            'aria-describedby': hintId,
+            onChange: event => edit({ trustedHosts: event.target.value }),
+          }), t('trustedHint'), { full: true })),
         h('div', { className: 'dsd-switchRow' },
           h('span', { className: 'dsd-field' },
             h('span', { className: 'dsd-fieldLabel' }, t('autoExitLabel')),

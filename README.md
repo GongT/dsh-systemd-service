@@ -12,18 +12,22 @@ the idle stop. No `libsystemd` binding is loaded into the Node process.
 For the chosen scope (`/usr/local/lib/systemd/system` or
 `/usr/local/lib/systemd/user`) it writes four files:
 
-| File | Role |
-|---|---|
-| `dsh-web.service` | `Type=notify`, `NotifyAccess=all`, `EnvironmentFile=<dir>/dsh-web.env`, `ExecStart=<dir>/dsh-web-launch`; no `[Install]` section, so it can never be enabled and runs only on demand |
-| `dsh-web.socket` | `ListenStream=<host>:<port>`, `Accept=no`, `Service=dsh-web.service`, `WantedBy=sockets.target` |
-| `dsh-web.env` | Every install setting, read by the service through `EnvironmentFile=` |
-| `dsh-web-launch` | POSIX `sh` launcher that turns the environment file into `dsh web` arguments |
+| File | Location | Role |
+|---|---|---|
+| `dsh-web.socket` | `/usr/local/lib/systemd/{system,user}` | One `ListenStream=` per endpoint — `host:port` or an absolute unix socket path; `Accept=no`, `Service=dsh-web-proxyd.service`, `WantedBy=sockets.target` |
+| `dsh-web-proxyd.service` | same | `systemd-socket-proxyd` forwarding those endpoints to `127.0.0.1:<dsh port>`; `BindsTo=dsh-web.service` so it lives exactly as long as the backend |
+| `dsh-web.service` | same | `Type=notify`, `NotifyAccess=all`, `EnvironmentFile=~/.dsh/data/systemd-service/dsh-web.env`, `ExecStart=/usr/local/libexec/dsh/dsh-web-launch`; no `[Install]` section, so it can never be enabled and runs only on demand |
+| `dsh-web-launch` | `/usr/local/libexec/dsh` | POSIX `sh` launcher that turns the environment file into `dsh web` arguments |
+| `dsh-web.env` | `~/.dsh/data/systemd-service` | Every install setting, read by the service through `EnvironmentFile=` |
+| `options.json` | `~/.dsh/data/systemd-service` | Settings remembered by the page, applied on the next install |
 
-The launcher is what makes socket activation work for an application that
-cannot consume an inherited descriptor: when systemd hands the service the
-public socket (`LISTEN_FDS`), the launcher starts `dsh web --port 0` on a private
-port and the plugin wraps the inherited descriptor and relays it to that port.
-Started without the socket, the launcher binds the public port directly.
+`dsh web` cannot consume an inherited listening descriptor, so the public
+endpoints belong to the socket unit and systemd's own
+[`systemd-socket-proxyd`](https://www.freedesktop.org/software/systemd/man/systemd-socket-proxyd.html)
+carries them to the loopback port `dsh web` binds. Because the proxy is
+`BindsTo=` the backend, an idle exit takes the proxy down too, while the
+still-enabled socket keeps the endpoints and starts the whole chain again on
+the next connection.
 
 ## Settings
 
@@ -34,17 +38,20 @@ installed units carry, so the page says when saved settings still wait for a
 reinstall. The values are:
 
 - **Scope** — system or user units.
-- **Bind address** and **port** — the address the socket listens on and the
-  address `dsh web` binds.
+- **Listen addresses** — at least one, each `host:port` or an absolute unix
+  socket path; all of them belong to the socket unit.
+- **dsh port** — the loopback port `dsh web` binds; the proxy forwards into it.
+  It must differ from every listen port.
 - **Trusted hosts** — one authority per line, turned into repeated
-  `--trusted-host` flags by the launcher.
+  `--trusted-host` flags by the launcher. Add the host name a proxy or front end
+  presents when it is not loopback.
 - **Stop when idle** and **idle timeout** — no browser client and no running
-  Agent for that long stops the service; the socket stays enabled and restarts
-  it on the next request.
+  Agent for that long stops the service and its proxy; the socket stays enabled
+  and restarts both on the next request.
 - **Working directory** — `WorkingDirectory=` of the service.
 
 They reach the service as `DSH_SYSTEMD_*` entries in `dsh-web.env`
-(`SCOPE`, `PORT`, `HOST`, `PUBLIC_URL`, `TRUSTED_HOSTS`, `SOCKET`, `AUTO_EXIT`,
+(`SCOPE`, `LISTEN`, `INTERNAL_PORT`, `PUBLIC_URL`, `TRUSTED_HOSTS`, `AUTO_EXIT`,
 `IDLE_TIMEOUT`, `WORKDIR`, `PROFILE`, `ENTRY`, `NODE`) beside `DSH_HOME`,
 `NODE_PATH`, `PATH` and `HOME`.
 
@@ -63,9 +70,14 @@ to answer again.
 
 - Linux with systemd. `/usr/local/lib/systemd/{system,user}` must be on the unit
   load path (it is on stock systemd builds, including Fedora and Debian).
-- System-scope installs need root; start `dsh` as root or choose the user scope.
-- The service unit has no `[Install]` section: `systemctl enable dsh-web.service`
-  fails by design. Enable the socket instead; the service starts per connection.
+- Both unit directories are root-owned, so **installing needs root for either
+  scope**; only starting a user unit does not.
+- `systemd-socket-proxyd` must exist (it ships with systemd).
+- The service and proxy units have no `[Install]` section: they cannot be
+  enabled and run only per connection. Enable the socket instead.
+- A unix-socket-only setup advertises no URL; reach it through whatever front
+  end owns that socket, and list that front end's authority under trusted hosts
+  when it is not loopback.
 - Readiness is reported by this plugin. Disabling the bundle leaves the service
   waiting for a notification until `TimeoutStartSec`.
 - The service always boots the `web` profile (`dsh web`).
