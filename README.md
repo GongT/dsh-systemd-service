@@ -1,5 +1,7 @@
 # @local/dsh-systemd-service
 
+English | [中文](README.zh.md)
+
 Runs this `dsh web` as a systemd service and manages it from the app.
 
 ## Use it

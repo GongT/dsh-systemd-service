@@ -19,7 +19,8 @@
     "docs",
     "icon.svg",
     "README.md",
-    "DETAILS.md"
+    "DETAILS.md",
+    "README.zh.md"
   ],
   "dsh": {
     "bundle": {
