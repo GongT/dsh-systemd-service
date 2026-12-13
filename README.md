@@ -77,4 +77,4 @@ server {
 
 ## More
 
-See [DETAILS.md](DETAILS.md) for implementation details, file locations, settings reference, and security notes.
+See [details.md](https://github.com/GongT/dsh-systemd-service/blob/master/details.md) for implementation details, file locations, settings reference, and security notes.
