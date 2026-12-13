@@ -90,14 +90,22 @@ actually opened on, not from the configured listen address: behind a proxy, a
 unix socket front end, or a LAN interface those differ, and only the browser
 knows the address that works.
 
-With **Token-free entry** on, an anonymous `GET /guest` answers with a relative
-`Location: /?token=…`, so bookmarking `http://<whatever address you use>/guest`
-signs a browser in without copying a token and keeps the request's own scheme,
-host and port. `/guest` removes the token requirement for anyone who can already
-reach a listen address; WebServer still refuses other authorities and
-`sec-fetch-site: cross-site` requests, so a foreign page cannot use it, but a
-local user or process can. Turn it off if the service is reachable from a
-network you do not trust.
+With **Token-free entry** on, the plugin runs a guest session of its own: it
+creates an owner Peer, registers an `AuthenticationProvider` for a cookie it
+generates per process, and an anonymous `GET /guest` hands that cookie out and
+redirects to a relative `./`. Nothing here depends on the launch token or on any
+other plugin's entry URL, so a browser that reaches `/guest` is signed in for 30
+days regardless of which providers publish what.
+
+`/guest` removes the token requirement for anyone who can already reach a listen
+address; WebServer still refuses other authorities and `sec-fetch-site:
+cross-site` requests, so a foreign page cannot use it, but a local user or
+process can. Turn it off if the service is reachable from a network you do not
+trust. The cookie is per process: after a restart, revisit `/guest`.
+
+When the guest session cannot register, `/guest` falls back to the signed entry
+URL the token provider publishes, taking only its `token` value and redirecting
+relatively.
 
 The unauthenticated "Connect to this Host" page is rendered by the Remote
 Connection feature and offers no extension point, so `/guest` is the supported
