@@ -107,6 +107,12 @@ When the guest session cannot register, `/guest` falls back to the signed entry
 URL the token provider publishes, taking only its `token` value and redirecting
 relatively.
 
+The login link comes from the `webserver/entry-url` collection, which DSH 0.3
+publishes; the guest session uses the `connection.authentication` registry from
+the same release. `engines.dsh` therefore requires **0.3.0-rc.1 or newer**, and
+DSH refuses to install or activate the bundle on 0.2.x instead of running it with
+a broken entry.
+
 The unauthenticated "Connect to this Host" page is rendered by the Remote
 Connection feature and offers no extension point, so `/guest` is the supported
 way to avoid the manual token entry.

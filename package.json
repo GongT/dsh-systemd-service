@@ -42,5 +42,8 @@
   },
   "scripts": {
     "icon": "node scripts/icon.mjs"
+  },
+  "engines": {
+    "dsh": ">=0.3.0-rc.1"
   }
 }
