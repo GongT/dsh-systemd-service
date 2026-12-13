@@ -4,6 +4,18 @@
 
 把当前 `dsh web` 作为 systemd 服务运行，并在应用内管理。
 
+## 系统要求
+
+- Linux + systemd。显然不支持 Windows、macOS。
+- 安装需要 root，用户级作用域也一样；启动用户级 unit 则不需要。
+- 服务始终运行 `web` profile。
+
+## 安装
+
+```bash
+dsh plugin --profile web add @gongt/dsh-systemd-service
+```
+
 ## 使用
 
 1. 打开 **设置 → Systemd 服务**。
@@ -20,11 +32,48 @@
 - **卸载** 删除插件写入的全部内容。
 - **当前状态** 显示当前窗口是否为该服务、套接字与服务的运行状态、要打开的地址，以及最近的操作。
 
-## 开始之前
+## 公开访问
 
-- Linux + systemd。
-- 安装需要 root，用户级作用域也一样；启动用户级 unit 则不需要。
-- 服务始终运行 `web` profile。
+默认监听 `127.0.0.1`，即仅允许本机访问，这和原本的 `dsh web` 一致。打开 `http://127.0.0.1:8888/guest` 即可访问，无需寻找 token。
+
+需要局域网访问，可以修改监听地址为 `0.0.0.0:8888`，注意安全风险！
+
+如需公网访问，务必在反向代理或防火墙上做好安全控制，将 `/guest` 保护起来。（例如 https + Basic Auth）
+
+```nginx
+# Nginx 配置示例
+server {
+    listen 443 ssl;
+    server_name dsh.example.com;
+
+    ssl_certificate /path/to/cert.pem;
+    ssl_certificate_key /path/to/key.pem;
+
+	location /guest {
+		proxy_pass http://127.0.0.1:8888/guest;
+		auth_basic "Restricted";
+		auth_basic_user_file /path/to/.htpasswd;
+		break;
+	}
+
+    location / {
+		# websocket
+		proxy_http_version 1.1;
+		proxy_set_header Upgrade $http_upgrade;
+		proxy_set_header Connection "upgrade";
+
+		# headers
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+		# upstream
+        proxy_pass http://127.0.0.1:8888;
+		break;
+    }
+}
+```
 
 ## 更多
 

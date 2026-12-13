@@ -2,37 +2,79 @@
 
 English | [中文](README.zh.md)
 
-Runs this `dsh web` as a systemd service and manages it from the app.
+Run the current `dsh web` instance as a systemd service and manage it from the app.
 
-## Use it
+## System requirements
 
-1. Open **Settings → Systemd service**.
-2. Choose the listen addresses (at least one `127.0.0.1:8888` style address or
-   absolute unix socket path), the dsh port, the working directory and the
-   switches you want.
-3. Press **Install service**, then **Socket → Start**.
-4. Open the address shown under **Current state** — or press the login link row
-   to sign this browser in.
-5. Bookmark `/guest` on that address (with **Token-free entry** on) to skip the
-   login token next time.
-
-The socket keeps the address alive; the service starts on the first connection
-and stops itself when nobody is using it, so nothing runs in the background.
-
-## Everyday actions
-
-- **Save settings** remembers values, **Install service** applies them.
-- **Uninstall** removes everything the plugin wrote.
-- **Current state** shows whether this window is the service, what the socket and
-  service are doing, the address to open and the last actions.
-
-## Before you start
-
-- Linux with systemd.
-- Installing needs root, for the user scope too. Starting a user unit does not.
+- Linux with systemd. Windows and macOS are obviously not supported.
+- Installation requires root, even for user scope. Starting a user unit does not.
 - The service always runs the `web` profile.
+
+## Installation
+
+```bash
+dsh plugin --profile web add @gongt/dsh-systemd-service
+```
+
+## Usage
+
+1. Open **Settings → Systemd Service**.
+2. Select the listen address (at least one address in `127.0.0.1:8888` format or an absolute Unix socket path), dsh port, working directory, and the required switches.
+3. Click **Install Service**, then **Socket → Start**.
+4. Open the address shown under **Current State**, or click the **Login Link** row to log this browser in.
+5. Bookmark `/guest` at that address (with **Token-free Entry** enabled) so you do not need to find the login token again later.
+
+The socket keeps the address available. The service starts when the first connection arrives and exits when it is no longer in use, so no process remains running continuously in the background.
+
+## Daily operations
+
+- **Save Settings** remembers the parameters; **Install Service** writes the parameters to the units.
+- **Uninstall** removes everything written by the plugin.
+- **Current State** shows whether the current window belongs to the service, the status of the socket and service, the address to open, and recent operations.
+
+## Public access
+
+By default, it listens on `127.0.0.1`, allowing access only from the local machine, just like the original `dsh web`. You can open `http://127.0.0.1:8888/guest` directly without finding the token.
+
+For LAN access, change the listen address to `0.0.0.0:8888`, but be aware of the security risks.
+
+For public access, make sure the reverse proxy or firewall provides adequate security controls and protect `/guest`, for example with HTTPS and Basic Auth.
+
+```nginx
+# Nginx configuration example
+server {
+    listen 443 ssl;
+    server_name dsh.example.com;
+
+    ssl_certificate /path/to/cert.pem;
+    ssl_certificate_key /path/to/key.pem;
+
+	location /guest {
+		proxy_pass http://127.0.0.1:8888/guest;
+		auth_basic "Restricted";
+		auth_basic_user_file /path/to/.htpasswd;
+		break;
+	}
+
+    location / {
+		# websocket
+		proxy_http_version 1.1;
+		proxy_set_header Upgrade $http_upgrade;
+		proxy_set_header Connection "upgrade";
+
+		# headers
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+		# upstream
+        proxy_pass http://127.0.0.1:8888;
+		break;
+    }
+}
+```
 
 ## More
 
-Implementation, file locations, settings reference and security notes:
-[details](DETAILS.md).
+See [DETAILS.md](DETAILS.md) for implementation details, file locations, settings reference, and security notes.

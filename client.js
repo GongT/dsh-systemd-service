@@ -568,6 +568,22 @@ window.__ModuleLoader__.load({
       const service = status.service ?? {}
       const socketActive = socket.activeState === 'active'
 
+      // The listen address is not necessarily the address in the browser, so
+      // build the links from this page's own origin whenever one exists.
+      let pageOrigin = ''
+      try {
+        const origin = globalThis.location?.origin
+        if (typeof origin === 'string' && origin !== '' && origin !== 'null') pageOrigin = origin
+      } catch {
+        pageOrigin = ''
+      }
+      if (pageOrigin === '') pageOrigin = status.publicUrl ?? ''
+      const entryToken = typeof status.entry?.token === 'string' ? status.entry.token : ''
+      const entryHref = entryToken !== ''
+        ? `${pageOrigin}/?token=${encodeURIComponent(entryToken)}`
+        : (status.entry?.url ?? null)
+      const guestHref = pageOrigin === '' ? '/guest' : `${pageOrigin}/guest`
+
       const cards = []
 
       // ---- status -------------------------------------------------------
@@ -597,36 +613,36 @@ window.__ModuleLoader__.load({
         statusRow(t('appliedListenLabel'), h('span', { className: 'dsd-mono dsd-clip', title: applied.listen.join('\n') },
           applied.listen.join('  ·  '))),
         statusRow(t('urlLabel'), status.publicUrl === '' ? '—' : clipped(status.publicUrl)),
-        statusRow(t('entryLabel'), status.entry?.url
-          ? h('span', { className: 'dsd-entry' },
+        statusRow(t('entryLabel'), entryHref === null
+          ? '—'
+          : h('span', { className: 'dsd-entry' },
               h('a', {
                 className: 'dsd-mono dsd-clip',
-                href: status.entry.url,
+                href: entryHref,
                 target: '_blank',
                 rel: 'noreferrer',
-                title: `${t('entryHint')}\n${status.entry.url}`,
-              }, status.entry.url),
+                title: `${t('entryHint')}\n${entryHref}`,
+              }, entryHref),
               h('button', {
                 className: 'dsd-btn dsd-btn-sm', type: 'button',
                 onClick: () => {
                   const write = globalThis.navigator?.clipboard?.writeText
                   if (typeof write === 'function') {
-                    void write.call(globalThis.navigator.clipboard, status.entry.url).catch(() => {})
+                    void write.call(globalThis.navigator.clipboard, entryHref).catch(() => {})
                   }
                   setCopied(true)
                   clearTimeout(copyTimer.current)
                   copyTimer.current = setTimeout(() => setCopied(false), 2000)
                 },
-              }, copied ? t('copied') : t('copy')))
-          : '—'),
+              }, copied ? t('copied') : t('copy')))),
         statusRow(t('guestLabel'), status.guest?.active
           ? h('a', {
               className: 'dsd-mono dsd-clip',
-              href: `${status.publicUrl}/guest`,
+              href: guestHref,
               target: '_blank',
               rel: 'noreferrer',
               title: t('guestHint'),
-            }, `${status.publicUrl}/guest`)
+            }, guestHref)
           : '—'),
         statusRow(t('installedLabel'), installed
           ? clipped(install.dir)

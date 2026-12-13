@@ -83,16 +83,20 @@ signed-in browser keeps working across restarts for `cookieMaxAgeDays` (30 by
 default) as long as the authority stays the same.
 
 The plugin collects the signed entry URL from the `webserver/entry-url`
-listeners, shows it on the page with a copy action, and stores it in
-`entry-url` (0600) for shell use. It also emits that event itself after a plugin
-reload, when no readiness pass happens.
+listeners and stores it in `entry-url` (0600) for shell use. It also emits that
+event itself after a plugin reload, when no readiness pass happens. The page
+builds its login link and its `/guest` link from the address the page was
+actually opened on, not from the configured listen address: behind a proxy, a
+unix socket front end, or a LAN interface those differ, and only the browser
+knows the address that works.
 
-With **Token-free entry** on, an anonymous `GET /guest` route redirects to that
-signed link, so bookmarking `http://<listen address>/guest` signs a browser in
-without copying a token. `/guest` removes the token requirement for anyone who
-can already reach a listen address; WebServer still refuses other authorities
-and `sec-fetch-site: cross-site` requests, so a foreign page cannot use it, but
-a local user or process can. Turn it off if the service is reachable from a
+With **Token-free entry** on, an anonymous `GET /guest` answers with a relative
+`Location: /?token=…`, so bookmarking `http://<whatever address you use>/guest`
+signs a browser in without copying a token and keeps the request's own scheme,
+host and port. `/guest` removes the token requirement for anyone who can already
+reach a listen address; WebServer still refuses other authorities and
+`sec-fetch-site: cross-site` requests, so a foreign page cannot use it, but a
+local user or process can. Turn it off if the service is reachable from a
 network you do not trust.
 
 The unauthenticated "Connect to this Host" page is rendered by the Remote
