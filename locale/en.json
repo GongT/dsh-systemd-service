@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Systemd service",
-    "description": "Runs this dsh web behind a systemd socket and proxy: the socket listens on any mix of TCP ports and unix sockets, starts the service on the first connection, and everything but the socket stops again when no client and no Agent work remain. Settings shows whether this process is the service, which units are running, the current login link, and installs, uninstalls and controls them while remembering the listen addresses, dsh port and trusted hosts. A token-free entry can save the signed login link where it is easy to open. Linux with systemd only; installing needs root.",
+    "description": "Install dsh web as a socket-activated systemd service.",
     "detail": "docs/DETAIL.md"
   }
 }
