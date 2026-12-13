@@ -67,5 +67,4 @@ jobs:
           VERSION_STR=$(node -p "require('./package.json').version") # x.y.z
           VERSION="v$VERSION_STR"
           gh release view "$VERSION" >/dev/null 2>&1 ||
-            gh release create "$VERSION" \
-              --verify-tag --generate-notes --title "$VERSION"
+            gh release create "$VERSION" --generate-notes --title "$VERSION"
