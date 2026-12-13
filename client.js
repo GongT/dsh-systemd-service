@@ -583,8 +583,10 @@ window.__ModuleLoader__.load({
       const service = status.service ?? {}
       const socketActive = socket.activeState === 'active'
 
-      // The listen address is not necessarily the address in the browser, so
-      // build the links from this page's own origin whenever one exists.
+      // The listen address is not the address in the browser, so the links stay
+      // path-only and let the browser resolve them against the page it is on.
+      // The text shown is that same path made absolute by this page's origin
+      // when the realm exposes one, and never a configured host or port.
       let pageOrigin = ''
       try {
         const origin = globalThis.location?.origin
@@ -592,12 +594,13 @@ window.__ModuleLoader__.load({
       } catch {
         pageOrigin = ''
       }
-      if (pageOrigin === '') pageOrigin = status.publicUrl ?? ''
+      const absolute = (target) => (pageOrigin === '' ? target : `${pageOrigin}${target}`)
       const entryToken = typeof status.entry?.token === 'string' ? status.entry.token : ''
-      const entryHref = entryToken !== ''
-        ? `${pageOrigin}/?token=${encodeURIComponent(entryToken)}`
-        : (status.entry?.url ?? null)
-      const guestHref = pageOrigin === '' ? '/guest' : `${pageOrigin}/guest`
+      const entryPath = entryToken === '' ? null : `/?token=${encodeURIComponent(entryToken)}`
+      const entryHref = entryPath ?? status.entry?.url ?? null
+      const entryText = entryPath === null ? entryHref : absolute(entryPath)
+      const guestHref = '/guest'
+      const guestText = absolute('/guest')
 
       const cards = []
 
@@ -636,14 +639,14 @@ window.__ModuleLoader__.load({
                 href: entryHref,
                 target: '_blank',
                 rel: 'noreferrer',
-                title: `${t('entryHint')}\n${entryHref}`,
-              }, entryHref),
+                title: `${t('entryHint')}\n${entryText}`,
+              }, entryText),
               h('button', {
                 className: 'dsd-btn dsd-btn-sm', type: 'button',
                 onClick: () => {
                   const write = globalThis.navigator?.clipboard?.writeText
                   if (typeof write === 'function') {
-                    void write.call(globalThis.navigator.clipboard, entryHref).catch(() => {})
+                    void write.call(globalThis.navigator.clipboard, entryText).catch(() => {})
                   }
                   setCopied(true)
                   clearTimeout(copyTimer.current)
@@ -657,7 +660,7 @@ window.__ModuleLoader__.load({
               target: '_blank',
               rel: 'noreferrer',
               title: t('guestHint'),
-            }, guestHref)
+            }, guestText)
           : '—'),
         statusRow(t('installedLabel'), installed
           ? clipped(install.dir)
