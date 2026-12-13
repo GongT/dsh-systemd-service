@@ -55,6 +55,10 @@ window.__ModuleLoader__.load({
       internalPortError: 'Enter a port from 1 to 65535.',
       internalPortConflict: 'Must differ from every listen port.',
       proxyLabel: 'Proxy',
+      channelLabel: 'Channel',
+      channelReady: 'registered',
+      channelFailed: 'registration failed',
+      channelWaiting: 'waiting',
       guestLabel: 'Token-free entry',
       guestHint: '/guest signs any reachable visitor in; bookmark it for quick access.',
       entryLabel: 'Login link',
@@ -120,6 +124,7 @@ window.__ModuleLoader__.load({
       failureCommand: 'A systemctl command failed.',
       failureRemove: 'Some generated files could not be removed.',
       failureGeneric: 'The Host reported a failure.',
+      hostChannelMissing: 'The Host half did not register its channel. Read ~/.dsh/data/systemd-service/host.log, then restart DSH.',
     }
 
     const zh = {
@@ -163,6 +168,10 @@ window.__ModuleLoader__.load({
       internalPortError: '请填 1–65535。',
       internalPortConflict: '不能与任何监听端口相同。',
       proxyLabel: '代理',
+      channelLabel: '通道',
+      channelReady: '已注册',
+      channelFailed: '注册失败',
+      channelWaiting: '等待中',
       guestLabel: '免 token 入口',
       guestHint: '/guest 会为任何能访问到的人直接登录，可直接收藏该地址。',
       entryLabel: '登录链接',
@@ -228,6 +237,7 @@ window.__ModuleLoader__.load({
       failureCommand: 'systemctl 命令执行失败。',
       failureRemove: '部分生成的文件无法删除。',
       failureGeneric: 'Host 报告了一个错误。',
+      hostChannelMissing: '宿主端没有注册通道。请查看 ~/.dsh/data/systemd-service/host.log，然后重启 DSH。',
     }
 
     const CSS = `
@@ -417,7 +427,12 @@ window.__ModuleLoader__.load({
           applyStatus(value)
         } catch (error) {
           if (!mountedRef.current || silent) return
-          setState(current => ({ ...current, phase: 'error', error: error instanceof Error ? error.message : String(error) }))
+          const message = error instanceof Error ? error.message : String(error)
+          setState(current => ({
+            ...current,
+            phase: 'error',
+            error: /HTTP 405/.test(message) ? `${message}\n${t('hostChannelMissing')}` : message,
+          }))
         }
       }, [call, applyStatus])
 
@@ -652,6 +667,12 @@ window.__ModuleLoader__.load({
               Chip(idle.autoExit ? t('idleEnabled') : t('idleDisabled'), idle.autoExit ? 'ok' : 'idle'),
               !idle.hasClient && !idle.busy ? h('span', { className: 'dsd-mono' }, ` ${format(idle.exitIn)}s`) : null)
           : h('span', { className: 'dsd-hint' }, t('idleNotService'))),
+        statusRow(t('channelLabel'), (() => {
+          const state = status.process?.channel
+          if (state === 'own-route') return Chip(t('channelReady'), 'ok')
+          if (state === 'failed') return Chip(t('channelFailed'), 'bad', status.entry?.file)
+          return Chip(t('channelWaiting'), 'warn')
+        })()),
         statusRow(t('loadLabel'), h('span', null,
           Chip(idle.hasClient ? t('loadClientOn') : t('loadClientOff'), idle.hasClient ? 'ok' : 'idle'),
           ' ',

@@ -103,6 +103,19 @@ The unauthenticated "Connect to this Host" page is rendered by the Remote
 Connection feature and offers no extension point, so `/guest` is the supported
 way to avoid the manual token entry.
 
+## When the page cannot reach the Host
+
+The settings page talks to this plugin over one prefix route on the WebServer
+(`/dsh-systemd`), registered by the Host half itself — it does not go through the
+Connection RPC registry, so a boot-time or reload-time miss there cannot leave
+the page with a bare HTTP 405. Registration retries for about 18 seconds, which
+covers a sibling instance that still holds the path while it unloads.
+
+Every activation step is appended to `~/.dsh/data/systemd-service/host.log`, and
+the page's **Channel** row reports `registered`, `waiting` or
+`registration failed`. If it does not say `registered`, that file names the
+reason.
+
 ## Requirements and limitations
 
 - Linux with systemd. `/usr/local/lib/systemd/{system,user}` must be on the unit

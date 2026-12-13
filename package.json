@@ -1,6 +1,6 @@
 {
   "name": "@gongt/dsh-systemd-service",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "type": "module",
   "description": "Install dsh web as a socket-activated systemd service.",
   "exports": {
