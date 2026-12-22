@@ -28,9 +28,16 @@ dsh plugin --profile web add @gongt/dsh-systemd-service
 
 ## 日常操作
 
-- **保存设置** 记住参数，**安装服务** 把参数写入 unit。
-- **卸载** 删除插件写入的全部内容。
+- **保存设置** 记住参数，**安装服务** 把参数写入 unit 和启动脚本。
+- **卸载** 删除生成的 unit 和辅助文件；用户自己的 `deepseek-harness.env` 会保留。
 - **当前状态** 显示当前窗口是否为该服务、套接字与服务的运行状态、要打开的地址，以及最近的操作。
+
+## 环境变量
+
+需要向 Harness 进程传入环境变量时，编辑
+`~/.dsh/data/systemd-service/deepseek-harness.env`（每行一个 `KEY=value`）。
+安装时只在文件不存在时创建空文件，已有内容不会被修改；卸载时也会保留。系统级默认值可以写入
+`/etc/default/deepseek-harness`，同名的变量以每安装实例的环境文件为准。修改后重启服务生效。
 
 ## 公开访问
 

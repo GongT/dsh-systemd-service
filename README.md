@@ -28,9 +28,18 @@ The socket keeps the address available. The service starts when the first connec
 
 ## Daily operations
 
-- **Save Settings** remembers the parameters; **Install Service** writes the parameters to the units.
-- **Uninstall** removes everything written by the plugin.
+- **Save Settings** remembers the parameters; **Install Service** writes the parameters to the units and launcher.
+- **Uninstall** removes the generated units and supporting files; the user-owned `deepseek-harness.env` is kept.
 - **Current State** shows whether the current window belongs to the service, the status of the socket and service, the address to open, and recent operations.
+
+## Environment variables
+
+To pass environment variables to the Harness process, edit
+`~/.dsh/data/systemd-service/deepseek-harness.env` (one `KEY=value` per line).
+The installer creates this file empty and leaves existing content untouched;
+uninstalling also keeps it. System-wide defaults may be placed in
+`/etc/default/deepseek-harness`; the per-installation file takes precedence.
+Restart the service after changing either file.
 
 ## Public access
 

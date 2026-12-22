@@ -12,10 +12,10 @@ For the chosen scope (`/usr/local/lib/systemd/system` or
 |---|---|---|
 | `deepseek-harness.socket` | `/usr/local/lib/systemd/{system,user}` | One `ListenStream=` per endpoint — `host:port` or an absolute unix socket path; `Accept=no`, `Service=deepseek-harness-proxyd.service`, `WantedBy=sockets.target` |
 | `deepseek-harness-proxyd.service` | same | `systemd-socket-proxyd` forwarding those endpoints to `127.0.0.1:<dsh port>`; `BindsTo=deepseek-harness.service` so it lives exactly as long as the backend |
-| `deepseek-harness.service` | same | `Type=notify`, `NotifyAccess=all`, `EnvironmentFile=~/.dsh/data/systemd-service/deepseek-harness.env`, `ExecStartPre=/usr/local/libexec/dsh/fix-zod.sh`, `ExecStart=/usr/local/libexec/dsh/deepseek-harness-launch`; no `[Install]` section, so it can never be enabled and runs only on demand |
-| `deepseek-harness-launch` | `/usr/local/libexec/dsh` | POSIX `sh` launcher that turns the environment file into `dsh web` arguments |
+| `deepseek-harness.service` | same | `Type=notify`, `NotifyAccess=all`, `EnvironmentFile=-/etc/default/deepseek-harness` and `EnvironmentFile=~/.dsh/data/systemd-service/deepseek-harness.env`, `ExecStartPre=/usr/local/libexec/dsh/fix-zod.sh`, `ExecStart=/usr/local/libexec/dsh/deepseek-harness-launch`; no `[Install]` section, so it can never be enabled and runs only on demand |
+| `deepseek-harness-launch` | `/usr/local/libexec/dsh` | POSIX `sh` launcher with the install settings baked in; it turns them into `dsh web` arguments |
 | `fix-zod.sh` | `/usr/local/libexec/dsh` | Copied from `scripts/fix-zod.sh` on every install; runs as `ExecStartPre=` to repair the pnpm `zod` links before `dsh web` starts |
-| `deepseek-harness.env` | `~/.dsh/data/systemd-service` | Every install setting, read by the service through `EnvironmentFile=` |
+| `deepseek-harness.env` | `~/.dsh/data/systemd-service` | User-owned environment variables for the Harness process; created empty on install, and existing content is left untouched |
 | `options.json` | `~/.dsh/data/systemd-service` | Settings remembered by the page, applied on the next install |
 | `entry-url` | `~/.dsh/data/systemd-service` | The signed login link of the running process, mode 0600 |
 
@@ -40,7 +40,7 @@ the idle stop. No `libsystemd` binding is loaded into the Node process.
 
 **Save settings** remembers values in
 `$DSH_HOME/data/systemd-service/options.json`; **Install service** applies them
-to the units and the environment file. The status card always shows what the
+to the units and the launcher. The status card always shows what the
 installed units carry, so the page says when saved settings still wait for a
 reinstall. The values are:
 
@@ -59,10 +59,27 @@ reinstall. The values are:
   signed login link.
 - **Working directory** — `WorkingDirectory=` of the service.
 
-They reach the service as `DSH_SYSTEMD_*` entries in `deepseek-harness.env`
-(`SCOPE`, `LISTEN`, `INTERNAL_PORT`, `PUBLIC_URL`, `TRUSTED_HOSTS`, `GUEST`,
-`AUTO_EXIT`, `IDLE_TIMEOUT`, `WORKDIR`, `PROFILE`, `ENTRY`, `NODE`) beside
-`DSH_HOME`, `NODE_PATH`, `PATH` and `HOME`.
+The launcher carries these settings itself and passes the listen-independent
+ones to the Harness process as `DSH_SYSTEMD_*` environment variables
+(`SCOPE`, `PUBLIC_URL`, `AUTO_EXIT`, `IDLE_TIMEOUT`). `DSH_HOME`, `PATH`,
+`HOME` and, when non-empty, `NODE_PATH` are generated as `Environment=` defaults
+in the service unit.
+
+## Environment variables
+
+`deepseek-harness.env` is for variables the user wants the Harness process to
+receive, not for install settings. The installer creates it empty when it does
+not exist and never overwrites or deletes it afterward. The service reads, in
+increasing order of precedence:
+
+1. `Environment=` defaults generated in the unit (`DSH_HOME`, `PATH`, `HOME`,
+   `NODE_PATH`);
+2. `EnvironmentFile=-/etc/default/deepseek-harness` — optional system-wide
+   defaults, ignored when the file is absent;
+3. `EnvironmentFile=~/.dsh/data/systemd-service/deepseek-harness.env` — the
+   user-owned per-installation file.
+
+Use the standard `KEY=value` format, with one assignment per line.
 
 ## Controls
 
