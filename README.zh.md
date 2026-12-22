@@ -84,4 +84,4 @@ server {
 
 ## 更多
 
-实现方式、文件位置、设置项对照与安全说明见 [details.md](https://github.com/GongT/dsh-systemd-service/blob/master/details.md)
+实现方式、文件位置、设置项对照与安全说明见 [AGENTS.md](https://github.com/GongT/dsh-systemd-service/blob/master/AGENTS.md)
