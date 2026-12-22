@@ -6,14 +6,15 @@ Reference for `@gongt/dsh-systemd-service`. User-facing usage lives in
 ## What it installs
 
 For the chosen scope (`/usr/local/lib/systemd/system` or
-`/usr/local/lib/systemd/user`) it writes three units and two supporting files:
+`/usr/local/lib/systemd/user`) it writes three units and three supporting files:
 
 | File | Location | Role |
 |---|---|---|
 | `deepseek-harness.socket` | `/usr/local/lib/systemd/{system,user}` | One `ListenStream=` per endpoint — `host:port` or an absolute unix socket path; `Accept=no`, `Service=deepseek-harness-proxyd.service`, `WantedBy=sockets.target` |
 | `deepseek-harness-proxyd.service` | same | `systemd-socket-proxyd` forwarding those endpoints to `127.0.0.1:<dsh port>`; `BindsTo=deepseek-harness.service` so it lives exactly as long as the backend |
-| `deepseek-harness.service` | same | `Type=notify`, `NotifyAccess=all`, `EnvironmentFile=~/.dsh/data/systemd-service/deepseek-harness.env`, `ExecStart=/usr/local/libexec/dsh/deepseek-harness-launch`; no `[Install]` section, so it can never be enabled and runs only on demand |
+| `deepseek-harness.service` | same | `Type=notify`, `NotifyAccess=all`, `EnvironmentFile=~/.dsh/data/systemd-service/deepseek-harness.env`, `ExecStartPre=/usr/local/libexec/dsh/fix-zod.sh`, `ExecStart=/usr/local/libexec/dsh/deepseek-harness-launch`; no `[Install]` section, so it can never be enabled and runs only on demand |
 | `deepseek-harness-launch` | `/usr/local/libexec/dsh` | POSIX `sh` launcher that turns the environment file into `dsh web` arguments |
+| `fix-zod.sh` | `/usr/local/libexec/dsh` | Copied from `scripts/fix-zod.sh` on every install; runs as `ExecStartPre=` to repair the pnpm `zod` links before `dsh web` starts |
 | `deepseek-harness.env` | `~/.dsh/data/systemd-service` | Every install setting, read by the service through `EnvironmentFile=` |
 | `options.json` | `~/.dsh/data/systemd-service` | Settings remembered by the page, applied on the next install |
 | `entry-url` | `~/.dsh/data/systemd-service` | The signed login link of the running process, mode 0600 |
