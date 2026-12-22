@@ -89,7 +89,13 @@ offers start, stop and restart for both units, plus enable and disable for the
 socket. Starting the socket also opens one connection to it, so systemd
 activates the service immediately instead of waiting for the first real browser
 request. Stopping or restarting while this process *is* the service asks for a
-second click and then waits for the service to answer again.
+second click and then waits for the service to answer again: it delays 2
+seconds, then polls the anonymous `GET /dsh-systemd/ready` endpoint once per
+second. That endpoint returns `{"ok":true,"ready":true}` with
+`Cache-Control: no-store` and needs no Cookie or token. The first successful
+answer comes from the restarted process (the poll itself activates the socket
+when needed), and the page then navigates to `/guest` to obtain a fresh guest
+session.
 
 ## Token-free entry and the login token
 

@@ -12,6 +12,7 @@ window.__ModuleLoader__.load({
     const React = require('react')
     const h = React.createElement
     const CHANNEL = '/dsh-systemd'
+    const READY_PATH = '/dsh-systemd/ready'
     const NS = 'settings.systemd'
 
     const en = {
@@ -492,26 +493,50 @@ window.__ModuleLoader__.load({
         workdir: draft.workdir.trim(),
       })
 
-      /** Poll until the Host answers again; used when an action targets this process. */
-      const waitForReturn = React.useCallback(async (finalNotice) => {
-        for (let attempt = 0; attempt < 40; attempt += 1) {
-          await new Promise(resolve => setTimeout(resolve, 1500))
+      /**
+       * Wait for the service this action restarted to answer again. The login
+       * token is regenerated per process, so the authenticated status route
+       * cannot be used here; the anonymous readiness probe can. Once a fresh
+       * process answers, send the browser to /guest to pick up a new session.
+       */
+      const waitForReturn = React.useCallback(async () => {
+        // Give the old process time to finish exiting before the first probe.
+        await new Promise(resolve => setTimeout(resolve, 2000))
+        for (let attempt = 0; attempt < 60; attempt += 1) {
           if (!mountedRef.current) return false
+          const started = Date.now()
+          let timer
           try {
-            const value = await call('status', null)
-            if (!mountedRef.current) return false
-            applyStatus(value)
-            setState(current => ({ ...current, phase: 'ready', status: value, busy: '', error: null, notice: finalNotice }))
-            return true
+            const controller = new AbortController()
+            timer = setTimeout(() => controller.abort(), 900)
+            const response = await fetch(READY_PATH, {
+              method: 'GET',
+              cache: 'no-store',
+              credentials: 'same-origin',
+              headers: { Accept: 'application/json' },
+              signal: controller.signal,
+            })
+            clearTimeout(timer)
+            timer = undefined
+            if (response.ok) {
+              if (!mountedRef.current) return false
+              globalThis.location.replace('/guest')
+              return true
+            }
           } catch {
-            /* still down */
+            /* still restarting */
+          } finally {
+            if (timer !== undefined) clearTimeout(timer)
           }
+          // Keep one probe per second, measured from the start of this attempt.
+          const remaining = 1000 - (Date.now() - started)
+          if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining))
         }
         if (mountedRef.current) {
           setState(current => ({ ...current, busy: '', error: `${t('actionFailed')} ${t('waitingRestart')}` }))
         }
         return false
-      }, [call, applyStatus, t])
+      }, [t])
 
       const perform = React.useCallback(async (endpoint, body, busyKey, notice, selfTarget) => {
         setArmed('')
@@ -534,7 +559,7 @@ window.__ModuleLoader__.load({
           if (!mountedRef.current) return
           if (selfTarget === true) {
             setState(current => ({ ...current, busy: busyKey, notice: t('waitingRestart'), error: null }))
-            await waitForReturn(notice ?? t('installed'))
+            await waitForReturn()
             return
           }
           const failure = error?.failure ?? (error instanceof Error ? { message: error.message } : {})
